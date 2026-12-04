@@ -40,7 +40,11 @@ export default function Hero({ locale }: { locale: Locale }) {
         muted
         loop
         playsInline
-        preload="auto"
+        // preload="none" : la vidéo ne se télécharge pas à l'ouverture de la
+        // page (elle pesait 6,1 Mo chargés d'emblée). Elle est récupérée au
+        // moment où l'intro la lance (play() après ~1,1 s), derrière le fond
+        // sombre + logo déjà affichés — aucun changement visuel.
+        preload="none"
       >
         <source src="/hero.mp4" type="video/mp4" />
       </video>
