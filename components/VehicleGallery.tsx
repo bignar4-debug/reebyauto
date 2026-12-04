@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { t, type Locale } from "@/lib/i18n";
+import { sizedPhotoUrl } from "@/lib/photos";
 
 function Silhouette() {
   return (
@@ -88,7 +89,7 @@ export default function VehicleGallery({
         aria-label={t(locale, "gallery.zoom")}
       >
         <Image
-          src={photos[i]}
+          src={sizedPhotoUrl(photos[i], 1280) ?? photos[i]}
           alt={alt}
           fill
           sizes="(max-width: 900px) 100vw, 720px"
@@ -137,7 +138,7 @@ export default function VehicleGallery({
               onClick={() => setI(idx)}
               aria-label={`Photo ${idx + 1}`}
             >
-              <Image src={url} alt="" fill sizes="120px" />
+              <Image src={sizedPhotoUrl(url, 240) ?? url} alt="" fill sizes="120px" />
             </button>
           ))}
         </div>

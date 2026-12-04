@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatPrix, formatKm } from "@/lib/format";
 import { carImage } from "@/lib/carImage";
-import { primaryPhotoUrl, type VehiclePhoto } from "@/lib/photos";
+import { primaryPhotoUrl, sizedPhotoUrl, type VehiclePhoto } from "@/lib/photos";
 import { t, type Locale } from "@/lib/i18n";
 
 /**
@@ -32,7 +32,11 @@ export default function VehicleCard({
   locale?: Locale;
 }) {
   const statut = t(locale, `status.${v.status}`);
-  const img = primaryPhotoUrl(v.vehicle_photos) ?? carImage(v.slug);
+  const primary = primaryPhotoUrl(v.vehicle_photos);
+  // Carte d'inventaire : image redimensionnée (petite) → chargement rapide.
+  const img = primary
+    ? sizedPhotoUrl(primary, featured ? 1100 : 700)
+    : carImage(v.slug);
 
   return (
     <Link

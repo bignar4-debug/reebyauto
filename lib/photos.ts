@@ -9,6 +9,24 @@ export type VehiclePhoto = {
   position: number | null;
 };
 
+/**
+ * Convertit une URL publique Supabase en version redimensionnée via le
+ * redimensionnement intégré de Supabase (endpoint render/image, servi par le
+ * même CDN). On demande seulement la largeur affichée → fichier beaucoup plus
+ * léger, sans perte visible. Les URLs non-Supabase (repli) sont inchangées.
+ */
+export function sizedPhotoUrl(
+  url: string | null | undefined,
+  width: number,
+  quality = 82
+): string | null {
+  if (!url) return url ?? null;
+  const marker = "/storage/v1/object/public/";
+  if (!url.includes(marker)) return url; // repli (SVG, etc.) : on ne touche pas
+  const rendered = url.replace(marker, "/storage/v1/render/image/public/");
+  return `${rendered}?width=${width}&quality=${quality}`;
+}
+
 export function primaryPhotoUrl(
   photos: VehiclePhoto[] | null | undefined
 ): string | null {
