@@ -37,7 +37,7 @@ export default async function APropos() {
         <Link href="/inventaire" className="btn btn-primaire">
           {t(locale, "hero.cta_inventory")}
         </Link>
-        <Link href="/vendez" className="btn btn-secondaire">
+        <Link href="/vendre" className="btn btn-secondaire">
           {t(locale, "hero.cta_sell")}
         </Link>
       </section>

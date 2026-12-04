@@ -16,7 +16,7 @@ import LangToggle from "@/components/LangToggle";
 const LIENS = [
   { href: "/", key: "nav.home" },
   { href: "/inventaire", key: "nav.inventory" },
-  { href: "/vendez", key: "nav.sell" },
+  { href: "/vendre", key: "nav.sell" },
   { href: "/a-propos", key: "nav.about" },
   { href: "/contact", key: "nav.contact" },
 ];

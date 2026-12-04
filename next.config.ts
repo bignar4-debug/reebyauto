@@ -83,6 +83,13 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      // Ancien lien de la page « Vendez votre auto » → nouveau lien /vendre.
+      // Permanent (308) : préserve les favoris et le référencement Google.
+      { source: "/vendez", destination: "/vendre", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
