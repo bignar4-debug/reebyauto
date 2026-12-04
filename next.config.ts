@@ -55,18 +55,26 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Autorise next/image à servir les photos depuis Supabase Storage (Phase 6).
-  images: supabaseHost
-    ? {
-        remotePatterns: [
-          {
-            protocol: "https",
-            hostname: supabaseHost,
-            pathname: "/storage/v1/object/public/**",
-          },
-        ],
-      }
-    : undefined,
+  // Photos servies directement depuis Supabase Storage (déjà compressées en
+  // WebP par l'admin). On DÉSACTIVE l'optimiseur d'images de Vercel : son
+  // traitement « à la demande » affichait des images vides au premier chargement
+  // (le temps d'optimiser/mettre en cache), surtout quand l'inventaire grandit.
+  // Sans optimiseur, le navigateur charge le WebP directement (CDN Supabase,
+  // fiable) — plus d'images vides, et aucun quota d'optimisation Vercel.
+  images: {
+    unoptimized: true,
+    ...(supabaseHost
+      ? {
+          remotePatterns: [
+            {
+              protocol: "https",
+              hostname: supabaseHost,
+              pathname: "/storage/v1/object/public/**",
+            },
+          ],
+        }
+      : {}),
+  },
   async headers() {
     return [
       {
