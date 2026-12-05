@@ -46,6 +46,10 @@ export default function Hero({ locale }: { locale: Locale }) {
         // sombre + logo déjà affichés — aucun changement visuel.
         preload="none"
       >
+        {/* WebM (VP9) d'abord : ~25 % plus léger à qualité identique, pour les
+            navigateurs récents. MP4 en secours pour les anciens (vieux Safari/iOS).
+            Chaque navigateur ne télécharge qu'une seule des deux sources. */}
+        <source src="/hero.webm" type="video/webm" />
         <source src="/hero.mp4" type="video/mp4" />
       </video>
       <div className="hero-v-voile" aria-hidden="true" />
