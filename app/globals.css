@@ -772,15 +772,14 @@ h1, h2, h3, h4 {
   overflow: hidden;
 }
 .vcard-photo {
-  /* La photo remplit tout le cadre paysage (cover) : la largeur est préservée
-     (les côtés ne sont jamais coupés), seul un peu de haut/bas est rogné
-     (filigrane en haut, reflet au sol en bas). Aucun flou, aucune déformation. */
+  /* Image ENTIÈRE, dézoomée (contain), jamais recadrée, aucun côté coupé.
+     Fond sombre uni (pas de flou). Le vrai rendu « plein paysage » façon Albi
+     nécessite des photos paysage (les actuelles sont verticales). */
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 55%;
+  object-fit: contain;
   z-index: 1;
 }
 .vcard-silhouette {
