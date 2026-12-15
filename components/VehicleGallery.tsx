@@ -88,16 +88,7 @@ export default function VehicleGallery({
         role="button"
         aria-label={t(locale, "gallery.zoom")}
       >
-        {/* Fond flou (même photo) : remplit le cadre sans recadrer la vraie image. */}
-        <Image
-          src={sizedPhotoUrl(photos[i], 1280) ?? photos[i]}
-          alt=""
-          aria-hidden
-          fill
-          sizes="(max-width: 900px) 100vw, 720px"
-          className="gallery-img-fond"
-        />
-        {/* Image ENTIÈRE, non recadrée. */}
+        {/* Image ENTIÈRE, non recadrée, sur fond sombre uni. */}
         <Image
           src={sizedPhotoUrl(photos[i], 1280) ?? photos[i]}
           alt={alt}
@@ -148,14 +139,6 @@ export default function VehicleGallery({
               onClick={() => setI(idx)}
               aria-label={`Photo ${idx + 1}`}
             >
-              <Image
-                src={sizedPhotoUrl(url, 240) ?? url}
-                alt=""
-                aria-hidden
-                fill
-                sizes="120px"
-                className="gallery-vignette-fond"
-              />
               <Image
                 src={sizedPhotoUrl(url, 240) ?? url}
                 alt=""

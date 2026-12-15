@@ -717,8 +717,10 @@ h1, h2, h3, h4 {
 }
 .vcard-media {
   position: relative;
-  /* Rectangle fixe et identique pour toutes les cartes (3 par rangée, égales). */
-  aspect-ratio: 4 / 3;
+  /* Rectangle fixe et identique pour toutes les cartes (3 par rangée, égales).
+     Format PORTRAIT 2:3 = celui des photos (verticales) → la photo remplit la
+     carte (cover), sans fond flou et sans vide. */
+  aspect-ratio: 2 / 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -726,25 +728,13 @@ h1, h2, h3, h4 {
   border-bottom: 1px solid var(--ligne);
   overflow: hidden;
 }
-/* Fond flou : la même photo, recadrée pour remplir tout le rectangle. Supprime
-   le « vide » autour de la photo entière, sans jamais recadrer la vraie image. */
-.vcard-photo-fond {
+.vcard-photo {
+  /* La photo principale remplit la carte (cover) : aucun vide, aucun fond flou. */
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(26px) brightness(0.5) saturate(1.1);
-  transform: scale(1.15);
-  z-index: 0;
-}
-.vcard-photo {
-  /* Photo ENTIÈRE, nette, centrée : contain = rien n'est coupé. */
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
   z-index: 1;
 }
 .vcard-silhouette {
@@ -781,7 +771,7 @@ h1, h2, h3, h4 {
   grid-template-columns: 1fr 1fr;
 }
 .vcard--featured .vcard-media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 4;
   height: 100%;
   min-height: 0;
   border-bottom: none;
@@ -805,7 +795,7 @@ h1, h2, h3, h4 {
     grid-template-columns: 1fr;
   }
   .vcard--featured .vcard-media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 4;
     height: auto;
     min-height: 0;
     border-right: none;
@@ -1308,14 +1298,8 @@ a.contact-val:hover {
   align-items: center;
   justify-content: center;
 }
-.gallery-img-fond {
-  object-fit: cover;
-  filter: blur(34px) brightness(0.5) saturate(1.1);
-  transform: scale(1.15);
-  z-index: 0;
-}
 .gallery-img {
-  /* Image ENTIÈRE, jamais recadrée. */
+  /* Image ENTIÈRE, jamais recadrée, sur le fond sombre uni du cadre. */
   object-fit: contain;
   z-index: 1;
 }
@@ -1400,14 +1384,8 @@ a.contact-val:hover {
   border-color: var(--laiton);
   opacity: 1;
 }
-.gallery-vignette-fond {
-  object-fit: cover;
-  filter: blur(10px) brightness(0.5);
-  transform: scale(1.2);
-  z-index: 0;
-}
 .gallery-vignette-img {
-  /* Vignette : image complète, non recadrée. */
+  /* Vignette : image complète, non recadrée, sur fond sombre uni. */
   object-fit: contain;
   z-index: 1;
 }
