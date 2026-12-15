@@ -48,15 +48,28 @@ export default function VehicleCard({
           </div>
         )}
         {img ? (
-          // Image à son format naturel (masonry) : le cadre épouse la photo.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={img}
-            alt={`${v.make} ${v.model}`}
-            className="vcard-photo"
-            loading="lazy"
-            decoding="async"
-          />
+          <>
+            {/* Fond flou (même photo, recadrée) : remplit le rectangle pour qu'il
+                n'y ait aucun vide autour de la photo entière affichée au centre. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={img}
+              alt=""
+              aria-hidden="true"
+              className="vcard-photo-fond"
+              loading="lazy"
+              decoding="async"
+            />
+            {/* Photo ENTIÈRE, nette, centrée (jamais recadrée). */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={img}
+              alt={`${v.make} ${v.model}`}
+              className="vcard-photo"
+              loading="lazy"
+              decoding="async"
+            />
+          </>
         ) : (
           <svg
             className="vcard-silhouette"
