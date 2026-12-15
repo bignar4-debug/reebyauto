@@ -524,7 +524,8 @@ h1, h2, h3, h4 {
 }
 .hero-v-logo {
   position: relative;
-  width: min(440px, 82vw);
+  /* Logo hero agrandi ~2,5× (440px -> 1100px) à la demande. */
+  width: min(1100px, 92vw);
   padding: 26px 34px;
 }
 .hero-v-logo-img {
@@ -661,7 +662,10 @@ h1, h2, h3, h4 {
   overflow: hidden;
 }
 .vcard-photo {
-  object-fit: cover;
+  /* contain : la photo ENTIÈRE rentre dans le cadre, sans recadrage. Les photos
+     sont de formats variés ; le fond sombre de la carte comble l'espace autour
+     (quasi invisible sur les photos à fond sombre). */
+  object-fit: contain;
 }
 .vcard-silhouette {
   width: 56%;
