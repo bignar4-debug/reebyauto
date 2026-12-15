@@ -32,18 +32,11 @@ export default async function Accueil() {
         </header>
 
         {vehicules && vehicules.length > 0 ? (
-          <>
-            <div className="vehicules-featured">
-              <VehicleCard v={vehicules[0]} featured locale={locale} />
-            </div>
-            {vehicules.length > 1 && (
-              <div className="vehicules-grille">
-                {vehicules.slice(1).map((v) => (
-                  <VehicleCard key={v.slug} v={v} locale={locale} />
-                ))}
-              </div>
-            )}
-          </>
+          <div className="vehicules-grille">
+            {vehicules.map((v) => (
+              <VehicleCard key={v.slug} v={v} locale={locale} />
+            ))}
+          </div>
         ) : (
           <p className="vehicules-vide">{t(locale, "home.empty")}</p>
         )}

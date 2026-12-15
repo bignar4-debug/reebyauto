@@ -688,19 +688,21 @@ h1, h2, h3, h4 {
   }
 }
 
+/* Grille « masonry » : les colonnes de hauteur variable laissent chaque carte
+   épouser le format exact de sa photo — la voiture entière est visible, sans
+   recadrage ni bande, et le cadre s'adapte à l'image (pas l'inverse). */
 .vehicules-grille {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  column-count: 3;
+  column-gap: 24px;
 }
 @media (max-width: 900px) {
   .vehicules-grille {
-    grid-template-columns: repeat(2, 1fr);
+    column-count: 2;
   }
 }
 @media (max-width: 560px) {
   .vehicules-grille {
-    grid-template-columns: 1fr;
+    column-count: 1;
   }
 }
 
@@ -710,28 +712,33 @@ h1, h2, h3, h4 {
   border-radius: var(--r);
   overflow: hidden;
   transition: border-color 0.18s ease;
+  /* masonry : évite qu'une carte soit coupée entre deux colonnes */
+  break-inside: avoid;
+  margin-bottom: 24px;
 }
 .vcard:hover {
   border-color: var(--ligne-2);
 }
 .vcard-media {
   position: relative;
-  /* Portrait : les photos des véhicules sont verticales (prises au téléphone).
-     Une carte portrait 3:4 les montre en entier au lieu de recadrer une bande
-     au milieu (effet « zoomé sur la roue »). */
-  aspect-ratio: 3 / 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: #0e0e10;
   border-bottom: 1px solid var(--ligne);
   overflow: hidden;
+  font-size: 0; /* supprime l'espace sous l'image inline */
 }
 .vcard-photo {
-  /* contain : la photo ENTIÈRE rentre dans le cadre, sans recadrage. Les photos
-     sont de formats variés ; le fond sombre de la carte comble l'espace autour
-     (quasi invisible sur les photos à fond sombre). */
-  object-fit: contain;
+  /* La photo est affichée à son format naturel : largeur = la carte, hauteur
+     calculée automatiquement. Aucune déformation, aucun recadrage, aucune bande. */
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Repli sans photo : la silhouette a besoin d'un cadre à hauteur fixe. */
+.vcard-media:not(:has(.vcard-photo)) {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .vcard-silhouette {
   width: 56%;

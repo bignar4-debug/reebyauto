@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { formatPrix, formatKm } from "@/lib/format";
 import { primaryPhotoUrl, sizedPhotoUrl, type VehiclePhoto } from "@/lib/photos";
@@ -49,12 +48,14 @@ export default function VehicleCard({
           </div>
         )}
         {img ? (
-          <Image
+          // Image à son format naturel (masonry) : le cadre épouse la photo.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
             src={img}
             alt={`${v.make} ${v.model}`}
-            fill
-            sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 400px"
             className="vcard-photo"
+            loading="lazy"
+            decoding="async"
           />
         ) : (
           <svg
