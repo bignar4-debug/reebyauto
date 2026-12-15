@@ -772,12 +772,15 @@ h1, h2, h3, h4 {
   overflow: hidden;
 }
 .vcard-photo {
-  /* Image ENTIÈRE, non recadrée (contain). Fond sombre uni autour, sans flou. */
+  /* La photo remplit tout le cadre paysage (cover) : la largeur est préservée
+     (les côtés ne sont jamais coupés), seul un peu de haut/bas est rogné
+     (filigrane en haut, reflet au sol en bas). Aucun flou, aucune déformation. */
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center 55%;
   z-index: 1;
 }
 .vcard-silhouette {
