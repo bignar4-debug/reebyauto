@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import VehicleCard from "@/components/VehicleCard";
+import InventaireFiltres from "@/components/InventaireFiltres";
 import { supabase } from "@/lib/supabase";
 import { getLocale } from "@/lib/getLocale";
 import { t } from "@/lib/i18n";
@@ -29,11 +29,7 @@ export default async function Inventaire() {
       </header>
 
       {vehicules && vehicules.length > 0 ? (
-        <div className="vehicules-grille">
-          {vehicules.map((v) => (
-            <VehicleCard key={v.slug} v={v} locale={locale} />
-          ))}
-        </div>
+        <InventaireFiltres vehicules={vehicules} locale={locale} />
       ) : (
         <p className="vehicules-vide">{t(locale, "inv.empty")}</p>
       )}

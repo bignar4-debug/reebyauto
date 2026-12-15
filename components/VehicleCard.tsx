@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatPrix, formatKm } from "@/lib/format";
-import { carImage } from "@/lib/carImage";
 import { primaryPhotoUrl, sizedPhotoUrl, type VehiclePhoto } from "@/lib/photos";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -34,9 +33,8 @@ export default function VehicleCard({
   const statut = t(locale, `status.${v.status}`);
   const primary = primaryPhotoUrl(v.vehicle_photos);
   // Carte d'inventaire : image redimensionnée (petite) → chargement rapide.
-  const img = primary
-    ? sizedPhotoUrl(primary, featured ? 1100 : 700)
-    : carImage(v.slug);
+  // Sans photo, on affiche la silhouette SVG (voir plus bas).
+  const img = primary ? sizedPhotoUrl(primary, featured ? 1100 : 700) : null;
 
   return (
     <Link

@@ -1,0 +1,167 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import VehicleCard from "@/components/VehicleCard";
+import { carrosserieLabel } from "@/lib/format";
+import { t, type Locale } from "@/lib/i18n";
+import type { VehiclePhoto } from "@/lib/photos";
+
+/**
+ * Barre de filtres de l'inventaire (côté client, instantané, sans rechargement).
+ * Filtres : marque, carrosserie, année. Tri : prix croissant / décroissant.
+ * Reçoit la liste complète depuis la page serveur et la filtre localement.
+ */
+type Vehicle = {
+  slug: string;
+  make: string;
+  model: string;
+  year: number;
+  price: number | null;
+  mileage_km: number | null;
+  body_type: string | null;
+  status: string;
+  vehicle_photos?: VehiclePhoto[] | null;
+};
+
+type Sort = "default" | "price_asc" | "price_desc";
+
+export default function InventaireFiltres({
+  vehicules,
+  locale = "fr",
+}: {
+  vehicules: Vehicle[];
+  locale?: Locale;
+}) {
+  const [make, setMake] = useState("");
+  const [body, setBody] = useState("");
+  const [year, setYear] = useState("");
+  const [sort, setSort] = useState<Sort>("default");
+
+  const makes = useMemo(
+    () => [...new Set(vehicules.map((v) => v.make).filter(Boolean))].sort(),
+    [vehicules]
+  );
+  const bodies = useMemo(
+    () =>
+      [
+        ...new Set(vehicules.map((v) => v.body_type).filter(Boolean)),
+      ] as string[],
+    [vehicules]
+  );
+  const years = useMemo(
+    () =>
+      [...new Set(vehicules.map((v) => v.year).filter(Boolean))].sort(
+        (a, b) => b - a
+      ),
+    [vehicules]
+  );
+
+  const liste = useMemo(() => {
+    let out = vehicules.filter(
+      (v) =>
+        (!make || v.make === make) &&
+        (!body || v.body_type === body) &&
+        (!year || String(v.year) === year)
+    );
+    if (sort === "price_asc" || sort === "price_desc") {
+      out = [...out].sort((a, b) => {
+        // Prix sur demande (null) toujours en dernier.
+        const pa = a.price ?? Infinity;
+        const pb = b.price ?? Infinity;
+        return sort === "price_asc" ? pa - pb : pb - pa;
+      });
+    }
+    return out;
+  }, [vehicules, make, body, year, sort]);
+
+  const actif = Boolean(make || body || year) || sort !== "default";
+
+  function reset() {
+    setMake("");
+    setBody("");
+    setYear("");
+    setSort("default");
+  }
+
+  return (
+    <>
+      <div className="inv-filtres">
+        <select
+          className="inv-filtre"
+          value={make}
+          onChange={(e) => setMake(e.target.value)}
+          aria-label={t(locale, "filter.make")}
+        >
+          <option value="">{t(locale, "filter.all_makes")}</option>
+          {makes.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+
+        <select
+          className="inv-filtre"
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          aria-label={t(locale, "filter.body")}
+        >
+          <option value="">{t(locale, "filter.all_bodies")}</option>
+          {bodies.map((b) => (
+            <option key={b} value={b}>
+              {carrosserieLabel(b, locale)}
+            </option>
+          ))}
+        </select>
+
+        <select
+          className="inv-filtre"
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
+          aria-label={t(locale, "filter.year")}
+        >
+          <option value="">{t(locale, "filter.all_years")}</option>
+          {years.map((y) => (
+            <option key={y} value={String(y)}>
+              {y}
+            </option>
+          ))}
+        </select>
+
+        <select
+          className="inv-filtre"
+          value={sort}
+          onChange={(e) => setSort(e.target.value as Sort)}
+          aria-label={t(locale, "filter.sort")}
+        >
+          <option value="default">{t(locale, "sort.default")}</option>
+          <option value="price_asc">{t(locale, "sort.price_asc")}</option>
+          <option value="price_desc">{t(locale, "sort.price_desc")}</option>
+        </select>
+
+        {actif && (
+          <button type="button" className="inv-filtre-reset" onClick={reset}>
+            {t(locale, "filter.reset")}
+          </button>
+        )}
+
+        <span className="inv-filtre-compte">
+          {liste.length}{" "}
+          {liste.length === 1
+            ? t(locale, "filter.count_one")
+            : t(locale, "filter.count_many")}
+        </span>
+      </div>
+
+      {liste.length > 0 ? (
+        <div className="vehicules-grille">
+          {liste.map((v) => (
+            <VehicleCard key={v.slug} v={v} locale={locale} />
+          ))}
+        </div>
+      ) : (
+        <p className="vehicules-vide">{t(locale, "filter.none")}</p>
+      )}
+    </>
+  );
+}

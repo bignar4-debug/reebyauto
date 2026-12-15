@@ -622,6 +622,72 @@ h1, h2, h3, h4 {
 .vehicules-featured {
   margin-bottom: 24px;
 }
+/* Barre de filtres de l'inventaire */
+.inv-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 28px;
+}
+.inv-filtre {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #141418;
+  color: var(--creme);
+  border: 1px solid var(--ligne-2);
+  border-radius: 10px;
+  padding: 11px 38px 11px 14px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23a1a1a6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  transition: border-color 0.15s ease;
+}
+.inv-filtre:hover {
+  border-color: var(--laiton);
+}
+.inv-filtre:focus-visible {
+  outline: 2px solid var(--laiton-clair);
+  outline-offset: 1px;
+}
+.inv-filtre option {
+  background: #141418;
+  color: var(--creme);
+}
+.inv-filtre-reset {
+  background: transparent;
+  color: var(--creme-2);
+  border: 1px solid var(--ligne);
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.inv-filtre-reset:hover {
+  color: var(--creme);
+  border-color: var(--ligne-2);
+}
+.inv-filtre-compte {
+  margin-left: auto;
+  color: var(--creme-2);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .inv-filtre {
+    flex: 1 1 calc(50% - 6px);
+  }
+  .inv-filtre-compte {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
 .vehicules-grille {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
