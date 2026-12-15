@@ -762,8 +762,8 @@ h1, h2, h3, h4 {
 .vcard-media {
   position: relative;
   /* Rectangle fixe et identique pour toutes les cartes (3 par rangée, égales).
-     Format PORTRAIT 2:3 : les photos sont verticales. */
-  aspect-ratio: 2 / 3;
+     Format PAYSAGE 16:10 ; la photo entière y tient (contain), sans recadrage. */
+  aspect-ratio: 16 / 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -814,7 +814,7 @@ h1, h2, h3, h4 {
   grid-template-columns: 1fr 1fr;
 }
 .vcard--featured .vcard-media {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 16 / 10;
   height: 100%;
   min-height: 0;
   border-bottom: none;
@@ -838,7 +838,7 @@ h1, h2, h3, h4 {
     grid-template-columns: 1fr;
   }
   .vcard--featured .vcard-media {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 16 / 10;
     height: auto;
     min-height: 0;
     border-right: none;
