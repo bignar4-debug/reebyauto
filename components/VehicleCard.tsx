@@ -33,7 +33,12 @@ export default function VehicleCard({
   const primary = primaryPhotoUrl(v.vehicle_photos);
   // Carte d'inventaire : image redimensionnée (petite) → chargement rapide.
   // Sans photo, on affiche la silhouette SVG (voir plus bas).
-  const img = primary ? sizedPhotoUrl(primary, featured ? 1100 : 700) : null;
+  // Largeur/qualité adaptées à la taille d'affichage → fichiers bien plus
+  // légers (52 cartes sur l'inventaire). La vedette (LCP de l'accueil) un peu
+  // plus grande et chargée en priorité.
+  const img = primary
+    ? sizedPhotoUrl(primary, featured ? 900 : 560, 70)
+    : null;
 
   return (
     <Link
@@ -54,7 +59,8 @@ export default function VehicleCard({
             src={img}
             alt={`${v.make} ${v.model}`}
             className="vcard-photo"
-            loading="lazy"
+            loading={featured ? "eager" : "lazy"}
+            fetchPriority={featured ? "high" : "auto"}
             decoding="async"
           />
         ) : (

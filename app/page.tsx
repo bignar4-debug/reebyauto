@@ -1,20 +1,19 @@
 import Link from "next/link";
 import Hero from "@/components/Hero";
 import VehicleCard from "@/components/VehicleCard";
-import { supabase } from "@/lib/supabase";
+import { getPublishedVehicles } from "@/lib/data";
 import { getLocale } from "@/lib/getLocale";
 import { t } from "@/lib/i18n";
 
 export default async function Accueil() {
   const locale = await getLocale();
-  const { data: vehicules } = await supabase
-    .from("vehicles")
-    .select(
-      "slug, make, model, year, price, mileage_km, body_type, status, vehicle_photos(storage_path, is_primary, position)"
-    )
-    .eq("published", true)
-    .order("status", { ascending: true }) // available, reserved, sold
-    .order("display_order", { ascending: true });
+  const all = await getPublishedVehicles();
+  // Tri par statut (disponible, réservé, vendu) puis display_order, côté JS
+  // pour partager le même cache que l'inventaire.
+  const ordre: Record<string, number> = { available: 0, reserved: 1, sold: 2 };
+  const vehicules = [...all].sort(
+    (a, b) => (ordre[a.status] ?? 1) - (ordre[b.status] ?? 1)
+  );
 
   return (
     <>

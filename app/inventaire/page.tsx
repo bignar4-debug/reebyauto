@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import InventaireFiltres from "@/components/InventaireFiltres";
-import { supabase } from "@/lib/supabase";
+import { getPublishedVehicles } from "@/lib/data";
 import { getLocale } from "@/lib/getLocale";
 import { t } from "@/lib/i18n";
 
@@ -12,13 +12,7 @@ export const metadata: Metadata = {
 
 export default async function Inventaire() {
   const locale = await getLocale();
-  const { data: vehicules } = await supabase
-    .from("vehicles")
-    .select(
-      "slug, make, model, year, price, mileage_km, body_type, status, vehicle_photos(storage_path, is_primary, position)"
-    )
-    .eq("published", true)
-    .order("display_order", { ascending: true });
+  const vehicules = await getPublishedVehicles();
 
   return (
     <div className="contenu page">

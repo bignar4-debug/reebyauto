@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { getVehicleBySlug } from "@/lib/data";
 import { allPhotoUrls } from "@/lib/photos";
 import { formatPrix, formatKm, carrosserieLabel, specValue } from "@/lib/format";
 import VehicleGallery from "@/components/VehicleGallery";
@@ -10,15 +10,7 @@ import ServiceButtons from "@/components/ServiceButtons";
 import { getLocale } from "@/lib/getLocale";
 import { t } from "@/lib/i18n";
 
-async function getVehicule(slug: string) {
-  const { data } = await supabase
-    .from("vehicles")
-    .select("*, vehicle_photos(storage_path, is_primary, position)")
-    .eq("slug", slug)
-    .eq("published", true)
-    .maybeSingle();
-  return data;
-}
+const getVehicule = getVehicleBySlug;
 
 export async function generateMetadata({
   params,
