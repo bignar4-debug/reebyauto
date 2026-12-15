@@ -761,9 +761,8 @@ h1, h2, h3, h4 {
 .vcard-media {
   position: relative;
   /* Rectangle fixe et identique pour toutes les cartes (3 par rangée, égales).
-     Format PORTRAIT 2:3 = celui des photos (verticales) → la photo remplit la
-     carte (cover), sans fond flou et sans vide. */
-  aspect-ratio: 2 / 3;
+     Format PAYSAGE 16:10 (style Albi) : la photo remplit la carte (cover). */
+  aspect-ratio: 16 / 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -772,12 +771,15 @@ h1, h2, h3, h4 {
   overflow: hidden;
 }
 .vcard-photo {
-  /* La photo principale remplit la carte (cover) : aucun vide, aucun fond flou. */
+  /* La photo principale remplit la carte (cover) : aucun vide, aucun fond flou.
+     Cadrage légèrement bas (62%) pour montrer la voiture et exclure le filigrane
+     « REEBY AUTO » placé en haut des photos. */
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 62%;
   z-index: 1;
 }
 .vcard-silhouette {
@@ -814,7 +816,7 @@ h1, h2, h3, h4 {
   grid-template-columns: 1fr 1fr;
 }
 .vcard--featured .vcard-media {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 16 / 10;
   height: 100%;
   min-height: 0;
   border-bottom: none;
@@ -838,7 +840,7 @@ h1, h2, h3, h4 {
     grid-template-columns: 1fr;
   }
   .vcard--featured .vcard-media {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 16 / 10;
     height: auto;
     min-height: 0;
     border-right: none;
