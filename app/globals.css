@@ -204,7 +204,8 @@ h1, h2, h3, h4 {
 .nav-logo-img {
   display: block;
   width: auto;
-  height: 32px;
+  /* Logo du coin agrandi à la demande. */
+  height: 48px;
 }
 .nav-liens {
   list-style: none;
@@ -524,8 +525,8 @@ h1, h2, h3, h4 {
 }
 .hero-v-logo {
   position: relative;
-  /* Logo hero agrandi ~2,5× (440px -> 1100px) à la demande. */
-  width: min(1100px, 92vw);
+  /* Logo hero réduit de moitié (1100px -> 550px) à la demande. */
+  width: min(550px, 72vw);
   padding: 26px 34px;
 }
 .hero-v-logo-img {
@@ -622,13 +623,59 @@ h1, h2, h3, h4 {
 .vehicules-featured {
   margin-bottom: 24px;
 }
-/* Barre de filtres de l'inventaire */
-.inv-filtres {
+/* Barre de filtres de l'inventaire : un bouton « Filtres » qui ouvre le panneau. */
+.inv-barre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.inv-filtres-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background-color: #141418;
+  color: var(--creme);
+  border: 1px solid var(--ligne-2);
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.inv-filtres-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.inv-filtres-btn:hover,
+.inv-filtres-btn.est-ouvert {
+  border-color: var(--laiton);
+}
+.inv-filtres-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--laiton);
+  color: #0b0b0c;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.inv-filtres-panneau {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin: 0 0 28px;
+  padding: 16px;
+  background: rgba(20, 20, 24, 0.6);
+  border: 1px solid var(--ligne);
+  border-radius: 14px;
 }
 .inv-filtre {
   appearance: none;
@@ -681,10 +728,6 @@ h1, h2, h3, h4 {
 @media (max-width: 560px) {
   .inv-filtre {
     flex: 1 1 calc(50% - 6px);
-  }
-  .inv-filtre-compte {
-    margin-left: 0;
-    width: 100%;
   }
 }
 

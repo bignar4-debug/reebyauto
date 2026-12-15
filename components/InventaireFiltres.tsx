@@ -36,6 +36,7 @@ export default function InventaireFiltres({
   const [body, setBody] = useState("");
   const [year, setYear] = useState("");
   const [sort, setSort] = useState<Sort>("default");
+  const [open, setOpen] = useState(false);
 
   const makes = useMemo(
     () => [...new Set(vehicules.map((v) => v.make).filter(Boolean))].sort(),
@@ -75,6 +76,8 @@ export default function InventaireFiltres({
   }, [vehicules, make, body, year, sort]);
 
   const actif = Boolean(make || body || year) || sort !== "default";
+  const nbActifs =
+    [make, body, year].filter(Boolean).length + (sort !== "default" ? 1 : 0);
 
   function reset() {
     setMake("");
@@ -85,65 +88,24 @@ export default function InventaireFiltres({
 
   return (
     <>
-      <div className="inv-filtres">
-        <select
-          className="inv-filtre"
-          value={make}
-          onChange={(e) => setMake(e.target.value)}
-          aria-label={t(locale, "filter.make")}
+      <div className="inv-barre">
+        <button
+          type="button"
+          className={`inv-filtres-btn ${open ? "est-ouvert" : ""}`}
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
         >
-          <option value="">{t(locale, "filter.all_makes")}</option>
-          {makes.map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
-
-        <select
-          className="inv-filtre"
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          aria-label={t(locale, "filter.body")}
-        >
-          <option value="">{t(locale, "filter.all_bodies")}</option>
-          {bodies.map((b) => (
-            <option key={b} value={b}>
-              {carrosserieLabel(b, locale)}
-            </option>
-          ))}
-        </select>
-
-        <select
-          className="inv-filtre"
-          value={year}
-          onChange={(e) => setYear(e.target.value)}
-          aria-label={t(locale, "filter.year")}
-        >
-          <option value="">{t(locale, "filter.all_years")}</option>
-          {years.map((y) => (
-            <option key={y} value={String(y)}>
-              {y}
-            </option>
-          ))}
-        </select>
-
-        <select
-          className="inv-filtre"
-          value={sort}
-          onChange={(e) => setSort(e.target.value as Sort)}
-          aria-label={t(locale, "filter.sort")}
-        >
-          <option value="default">{t(locale, "sort.default")}</option>
-          <option value="price_asc">{t(locale, "sort.price_asc")}</option>
-          <option value="price_desc">{t(locale, "sort.price_desc")}</option>
-        </select>
-
-        {actif && (
-          <button type="button" className="inv-filtre-reset" onClick={reset}>
-            {t(locale, "filter.reset")}
-          </button>
-        )}
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none">
+            <path
+              d="M3 5h14M6 10h8M9 15h2"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+          {t(locale, "filter.button")}
+          {nbActifs > 0 && <span className="inv-filtres-badge">{nbActifs}</span>}
+        </button>
 
         <span className="inv-filtre-compte">
           {liste.length}{" "}
@@ -152,6 +114,69 @@ export default function InventaireFiltres({
             : t(locale, "filter.count_many")}
         </span>
       </div>
+
+      {open && (
+        <div className="inv-filtres-panneau">
+          <select
+            className="inv-filtre"
+            value={make}
+            onChange={(e) => setMake(e.target.value)}
+            aria-label={t(locale, "filter.make")}
+          >
+            <option value="">{t(locale, "filter.all_makes")}</option>
+            {makes.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="inv-filtre"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            aria-label={t(locale, "filter.body")}
+          >
+            <option value="">{t(locale, "filter.all_bodies")}</option>
+            {bodies.map((b) => (
+              <option key={b} value={b}>
+                {carrosserieLabel(b, locale)}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="inv-filtre"
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            aria-label={t(locale, "filter.year")}
+          >
+            <option value="">{t(locale, "filter.all_years")}</option>
+            {years.map((y) => (
+              <option key={y} value={String(y)}>
+                {y}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="inv-filtre"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            aria-label={t(locale, "filter.sort")}
+          >
+            <option value="default">{t(locale, "sort.default")}</option>
+            <option value="price_asc">{t(locale, "sort.price_asc")}</option>
+            <option value="price_desc">{t(locale, "sort.price_desc")}</option>
+          </select>
+
+          {actif && (
+            <button type="button" className="inv-filtre-reset" onClick={reset}>
+              {t(locale, "filter.reset")}
+            </button>
+          )}
+        </div>
+      )}
 
       {liste.length > 0 ? (
         <div className="vehicules-grille">

@@ -54,6 +54,7 @@ const dict: Record<Locale, Record<string, string>> = {
       "Des véhicules d'exception, inspectés et jamais accidentés. Vente de particulier : une seule taxe.",
     "inv.empty": "Aucun véhicule pour le moment. Revenez bientôt.",
 
+    "filter.button": "Filtres",
     "filter.make": "Marque",
     "filter.body": "Carrosserie",
     "filter.year": "Année",
@@ -232,6 +233,7 @@ const dict: Record<Locale, Record<string, string>> = {
       "Exceptional vehicles, inspected and never in an accident. Private sale: only one tax.",
     "inv.empty": "No vehicles yet. Check back soon.",
 
+    "filter.button": "Filters",
     "filter.make": "Make",
     "filter.body": "Body style",
     "filter.year": "Year",
