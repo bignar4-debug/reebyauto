@@ -60,8 +60,8 @@ export default function Hero({ locale }: { locale: Locale }) {
           <Image
             src="/logo.png"
             alt="Reeby Auto"
-            width={779}
-            height={348}
+            width={1080}
+            height={608}
             className="hero-v-logo-img"
             priority
           />

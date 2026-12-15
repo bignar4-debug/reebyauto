@@ -15,8 +15,8 @@ export default function Footer({ locale }: { locale: Locale }) {
           <Image
             src="/logo.png"
             alt="Reeby Auto"
-            width={200}
-            height={89}
+            width={1080}
+            height={608}
             className="pied-logo"
           />
           <p className="pied-region">{t(locale, "footer.region")}</p>

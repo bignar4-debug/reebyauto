@@ -53,8 +53,8 @@ export default function Header({ locale }: { locale: Locale }) {
           <Image
             src="/logo.png"
             alt="Reeby Auto"
-            width={200}
-            height={89}
+            width={1080}
+            height={608}
             className="nav-logo-img"
             priority
           />
