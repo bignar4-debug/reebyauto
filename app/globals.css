@@ -1308,8 +1308,16 @@ a.contact-val:hover {
   align-items: center;
   justify-content: center;
 }
-.gallery-img {
+.gallery-img-fond {
   object-fit: cover;
+  filter: blur(34px) brightness(0.5) saturate(1.1);
+  transform: scale(1.15);
+  z-index: 0;
+}
+.gallery-img {
+  /* Image ENTIÈRE, jamais recadrée. */
+  object-fit: contain;
+  z-index: 1;
 }
 .gallery-fleche {
   position: absolute;
@@ -1392,8 +1400,16 @@ a.contact-val:hover {
   border-color: var(--laiton);
   opacity: 1;
 }
-.gallery-vignette img {
+.gallery-vignette-fond {
   object-fit: cover;
+  filter: blur(10px) brightness(0.5);
+  transform: scale(1.2);
+  z-index: 0;
+}
+.gallery-vignette-img {
+  /* Vignette : image complète, non recadrée. */
+  object-fit: contain;
+  z-index: 1;
 }
 @media (max-width: 560px) {
   .gallery-vignette {
