@@ -47,6 +47,7 @@ const dict: Record<Locale, Record<string, string>> = {
     "fiche.cta": "Demander de l'information",
     "fiche.specs_title": "Spécifications",
     "fiche.equipment_title": "Équipements",
+    "fiche.description_title": "Description",
 
     "inv.eyebrow": "Inventaire",
     "inv.title": "Notre inventaire",
@@ -114,6 +115,11 @@ const dict: Record<Locale, Record<string, string>> = {
     "offer.err_amount": "Indiquez le montant de votre offre.",
     "offer.close": "Fermer",
     "offer.questions": "Des questions ? Contactez-nous",
+
+    "photos.cta": "Demander plus de photos",
+    "photos.title": "Demander plus de photos",
+    "photos.success":
+      "Merci ! Votre demande a bien été reçue. Jonni vous enverra des photos supplémentaires rapidement.",
 
     "service.section_title": "Services pour ce véhicule",
     "service.carfax_btn": "📋 Obtenir le rapport CARFAX",
@@ -226,6 +232,7 @@ const dict: Record<Locale, Record<string, string>> = {
     "fiche.cta": "Request information",
     "fiche.specs_title": "Specifications",
     "fiche.equipment_title": "Features",
+    "fiche.description_title": "Description",
 
     "inv.eyebrow": "Inventory",
     "inv.title": "Our inventory",
@@ -293,6 +300,11 @@ const dict: Record<Locale, Record<string, string>> = {
     "offer.err_amount": "Enter your offer amount.",
     "offer.close": "Close",
     "offer.questions": "Questions? Contact us",
+
+    "photos.cta": "Request more photos",
+    "photos.title": "Request more photos",
+    "photos.success":
+      "Thank you! Your request has been received. Jonni will send you more photos shortly.",
 
     "service.section_title": "Services for this vehicle",
     "service.carfax_btn": "📋 Get the CARFAX report",

@@ -11,18 +11,27 @@ import { supabase } from "@/lib/supabase";
  * La page reste dynamique (langue) mais n'attend plus la base à chaque requête.
  */
 
+// Champs STRICTEMENT nécessaires à une carte + UNIQUEMENT sa photo de couverture.
+// On ne charge PAS les ~7 à 10 photos de chaque véhicule ici : seule la photo
+// principale (is_primary) sert à la carte. Cela divise par ~7 à 10 le poids de
+// la requête ET de la charge sérialisée envoyée au navigateur (liste complète).
 const CARD_FIELDS =
-  "slug, make, model, year, price, mileage_km, body_type, status, display_order, vehicle_photos(storage_path, is_primary, position)";
+  "slug, make, model, year, price, mileage_km, body_type, status, display_order, vehicle_photos(storage_path)";
 
 const REVALIDATE = 120; // secondes : un nouveau véhicule apparaît en ≤ 2 min
 
-/** Tous les véhicules publiés (champs des cartes), triés par display_order. */
+/**
+ * Tous les véhicules publiés (champs des cartes), triés par display_order.
+ * Le filtre `vehicle_photos.is_primary = true` ne remonte QUE la couverture
+ * (embed non-inner → les véhicules sans photo restent listés, silhouette).
+ */
 export const getPublishedVehicles = unstable_cache(
   async () => {
     const { data } = await supabase
       .from("vehicles")
       .select(CARD_FIELDS)
       .eq("published", true)
+      .eq("vehicle_photos.is_primary", true)
       .order("display_order", { ascending: true });
     return data ?? [];
   },

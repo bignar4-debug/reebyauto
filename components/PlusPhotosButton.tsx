@@ -1,0 +1,220 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useEffect, useMemo, useState } from "react";
+import { t, type Locale } from "@/lib/i18n";
+
+/**
+ * Bouton « Demander plus de photos » affiché à côté de « Faire une offre » sur
+ * chaque fiche véhicule. Ouvre une fenêtre modale avec un formulaire simple ;
+ * le véhicule est associé automatiquement. La demande est enregistrée
+ * (table leads, type "service", service "photos") et envoyée par courriel.
+ */
+function makeSchema(locale: Locale) {
+  return z.object({
+    nom: z.string().min(2, t(locale, "form.err_name")),
+    courriel: z
+      .string()
+      .min(1, t(locale, "form.err_email_req"))
+      .email(t(locale, "form.err_email")),
+    telephone: z.string().min(8, t(locale, "form.err_phone")),
+    message: z.string().optional(),
+    company: z.string().optional(), // honeypot
+  });
+}
+
+type FormData = z.infer<ReturnType<typeof makeSchema>>;
+
+export default function PlusPhotosButton({
+  vehicleId,
+  vehicleLabel,
+  locale = "fr",
+}: {
+  vehicleId: string;
+  vehicleLabel: string;
+  locale?: Locale;
+}) {
+  const [ouvert, setOuvert] = useState(false);
+  const [envoye, setEnvoye] = useState(false);
+  const [erreur, setErreur] = useState(false);
+  const schema = useMemo(() => makeSchema(locale), [locale]);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({ resolver: zodResolver(schema) });
+
+  useEffect(() => {
+    if (!ouvert) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOuvert(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [ouvert]);
+
+  const onSubmit = async (data: FormData) => {
+    setErreur(false);
+    try {
+      const res = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "service",
+          service: "photos",
+          name: data.nom,
+          email: data.courriel,
+          phone: data.telephone,
+          message: data.message,
+          vehicle: vehicleLabel,
+          vehicle_id: vehicleId,
+          company: data.company,
+        }),
+      });
+      if (!res.ok) throw new Error("send_failed");
+      setEnvoye(true);
+      reset();
+    } catch {
+      setErreur(true);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn-secondaire"
+        onClick={() => {
+          setEnvoye(false);
+          setErreur(false);
+          setOuvert(true);
+        }}
+      >
+        {t(locale, "photos.cta")}
+      </button>
+
+      {ouvert && (
+        <div
+          className="offre-overlay"
+          onClick={() => setOuvert(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t(locale, "photos.title")}
+        >
+          <div className="offre-modale" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="offre-fermer"
+              onClick={() => setOuvert(false)}
+              aria-label={t(locale, "offer.close")}
+            >
+              ✕
+            </button>
+
+            <p className="offre-surtitre">{t(locale, "photos.title")}</p>
+            <p className="offre-vehicule">{vehicleLabel}</p>
+
+            {envoye ? (
+              <div className="form-succes" role="status">
+                {t(locale, "photos.success")}
+              </div>
+            ) : (
+              <form className="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+                <input
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="champ-pot"
+                  {...register("company")}
+                />
+                <div className="form-grille">
+                  <div className="champ">
+                    <label htmlFor="p-nom">{t(locale, "form.name")}</label>
+                    <input
+                      id="p-nom"
+                      type="text"
+                      autoComplete="name"
+                      {...register("nom")}
+                    />
+                    {errors.nom && (
+                      <span className="champ-erreur">{errors.nom.message}</span>
+                    )}
+                  </div>
+
+                  <div className="champ">
+                    <label htmlFor="p-tel">{t(locale, "form.phone")}</label>
+                    <input
+                      id="p-tel"
+                      type="tel"
+                      autoComplete="tel"
+                      {...register("telephone")}
+                    />
+                    {errors.telephone && (
+                      <span className="champ-erreur">
+                        {errors.telephone.message}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="champ champ-large">
+                    <label htmlFor="p-courriel">{t(locale, "form.email")}</label>
+                    <input
+                      id="p-courriel"
+                      type="email"
+                      autoComplete="email"
+                      {...register("courriel")}
+                    />
+                    {errors.courriel && (
+                      <span className="champ-erreur">
+                        {errors.courriel.message}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="champ champ-large">
+                    <label htmlFor="p-message">
+                      {t(locale, "form.message_opt")}
+                    </label>
+                    <textarea
+                      id="p-message"
+                      rows={3}
+                      {...register("message")}
+                      onInput={(e) => {
+                        const el = e.currentTarget;
+                        el.style.height = "auto";
+                        el.style.height = el.scrollHeight + "px";
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {erreur && (
+                  <p className="champ-erreur" role="alert">
+                    {t(locale, "form.error")}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  className="btn btn-primaire offre-envoyer"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting
+                    ? t(locale, "form.sending")
+                    : t(locale, "form.send_request")}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -24,8 +24,10 @@ const schema = z.object({
   // Offre sur un véhicule
   offer_amount: z.string().max(40).optional(),
   vehicle_id: z.string().uuid().optional(),
-  // Demande de service (carfax, inspection, financement, transport)
-  service: z.enum(["carfax", "inspection", "financing", "transport"]).optional(),
+  // Demande de service (carfax, inspection, financement, transport, plus de photos)
+  service: z
+    .enum(["carfax", "inspection", "financing", "transport", "photos"])
+    .optional(),
   // Honeypot anti-spam : champ caché qui doit rester vide.
   company: z.string().max(200).optional(),
 });
@@ -36,6 +38,7 @@ const SERVICE_LABELS: Record<string, string> = {
   inspection: "Inspection du véhicule",
   financing: "Demande de financement",
   transport: "Soumission pour le transport",
+  photos: "Demande de photos supplémentaires",
 };
 
 // Limiteur de débit best-effort (par IP, fenêtre fixe). Défense en profondeur

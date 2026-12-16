@@ -5,8 +5,10 @@
  */
 export type VehiclePhoto = {
   storage_path: string;
-  is_primary: boolean | null;
-  position: number | null;
+  // Optionnels : les cartes ne chargent que la couverture (is_primary filtré
+  // côté requête), donc seules les fiches détaillées fournissent ces champs.
+  is_primary?: boolean | null;
+  position?: number | null;
 };
 
 /**
@@ -25,6 +27,23 @@ export function sizedPhotoUrl(
   if (!url.includes(marker)) return url; // repli (SVG, etc.) : on ne touche pas
   const rendered = url.replace(marker, "/storage/v1/render/image/public/");
   return `${rendered}?width=${width}&quality=${quality}`;
+}
+
+/**
+ * Génère un `srcSet` Supabase (plusieurs largeurs) pour le même visuel.
+ * Le navigateur choisit la variante selon la taille d'affichage ET la densité
+ * d'écran (DPR) → un écran 1× télécharge une image plus légère qu'un écran 2×.
+ * Retourne null pour les URLs non-Supabase (repli).
+ */
+export function photoSrcSet(
+  url: string | null | undefined,
+  widths: number[],
+  quality = 70
+): string | null {
+  if (!url || !url.includes("/storage/v1/object/public/")) return null;
+  return widths
+    .map((w) => `${sizedPhotoUrl(url, w, quality)} ${w}w`)
+    .join(", ");
 }
 
 export function primaryPhotoUrl(

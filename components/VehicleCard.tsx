@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { formatPrix, formatKm } from "@/lib/format";
-import { primaryPhotoUrl, sizedPhotoUrl, type VehiclePhoto } from "@/lib/photos";
+import {
+  primaryPhotoUrl,
+  sizedPhotoUrl,
+  photoSrcSet,
+  type VehiclePhoto,
+} from "@/lib/photos";
 import { t, type Locale } from "@/lib/i18n";
 
 /**
@@ -39,6 +44,19 @@ export default function VehicleCard({
   const img = primary
     ? sizedPhotoUrl(primary, featured ? 900 : 560, 70)
     : null;
+  // Variantes multi-largeurs : le navigateur choisit selon la taille affichée
+  // et la densité d'écran (écran 1× = fichier plus léger qu'un 2×).
+  const srcSet = primary
+    ? photoSrcSet(
+        primary,
+        featured ? [600, 800, 1000, 1200] : [360, 480, 640, 760],
+        70
+      )
+    : null;
+  // Taille d'affichage approximative de la carte selon la grille responsive.
+  const sizes = featured
+    ? "(max-width: 720px) 100vw, 50vw"
+    : "(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 360px";
 
   return (
     <Link
@@ -57,6 +75,7 @@ export default function VehicleCard({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={img}
+            {...(srcSet ? { srcSet, sizes } : {})}
             alt={`${v.make} ${v.model}`}
             className="vcard-photo"
             loading={featured ? "eager" : "lazy"}

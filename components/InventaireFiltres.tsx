@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import VehicleCard from "@/components/VehicleCard";
 import { carrosserieLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -37,6 +37,11 @@ export default function InventaireFiltres({
   const [year, setYear] = useState("");
   const [sort, setSort] = useState<Sort>("default");
   const [open, setOpen] = useState(false);
+  // Pagination « Voir plus » : on n'affiche (et ne charge les images) que par
+  // paquets de PAGE cartes. Les filtres/tri ci-dessous s'appliquent à TOUT
+  // l'inventaire ; seule la portion rendue est limitée.
+  const PAGE = 12;
+  const [visible, setVisible] = useState(PAGE);
 
   const makes = useMemo(
     () => [...new Set(vehicules.map((v) => v.make).filter(Boolean))].sort(),
@@ -74,6 +79,14 @@ export default function InventaireFiltres({
     }
     return out;
   }, [vehicules, make, body, year, sort]);
+
+  // Tout changement de filtre/tri réinitialise la pagination au 1er paquet.
+  useEffect(() => {
+    setVisible(PAGE);
+  }, [make, body, year, sort]);
+
+  const affichees = liste.slice(0, visible);
+  const reste = liste.length - affichees.length;
 
   const actif = Boolean(make || body || year) || sort !== "default";
   const nbActifs =
@@ -179,11 +192,26 @@ export default function InventaireFiltres({
       )}
 
       {liste.length > 0 ? (
-        <div className="vehicules-grille">
-          {liste.map((v) => (
-            <VehicleCard key={v.slug} v={v} locale={locale} />
-          ))}
-        </div>
+        <>
+          <div className="vehicules-grille">
+            {affichees.map((v) => (
+              <VehicleCard key={v.slug} v={v} locale={locale} />
+            ))}
+          </div>
+          {reste > 0 && (
+            <div className="inv-voirplus-zone">
+              <button
+                type="button"
+                className="inv-voirplus"
+                onClick={() => setVisible((n) => n + PAGE)}
+              >
+                {locale === "en"
+                  ? `Load more (${reste})`
+                  : `Voir plus (${reste})`}
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <p className="vehicules-vide">{t(locale, "filter.none")}</p>
       )}

@@ -50,6 +50,17 @@ export default function VehicleGallery({
     active?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }, [i]);
 
+  // Précharge les images voisines (suivante/précédente) à la taille d'affichage
+  // → navigation instantanée, sans charger les autres grandes images d'emblée.
+  useEffect(() => {
+    if (n <= 1) return;
+    [(i + 1) % n, (i - 1 + n) % n].forEach((idx) => {
+      const src = sizedPhotoUrl(photos[idx], 1280, 72) ?? photos[idx];
+      const im = new window.Image();
+      im.src = src;
+    });
+  }, [i, n, photos]);
+
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
@@ -90,7 +101,7 @@ export default function VehicleGallery({
       >
         {/* Image ENTIÈRE, non recadrée, sur fond sombre uni. */}
         <Image
-          src={sizedPhotoUrl(photos[i], 1280) ?? photos[i]}
+          src={sizedPhotoUrl(photos[i], 1280, 72) ?? photos[i]}
           alt={alt}
           fill
           sizes="(max-width: 900px) 100vw, 720px"

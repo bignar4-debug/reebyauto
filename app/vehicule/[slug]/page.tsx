@@ -6,6 +6,8 @@ import { allPhotoUrls } from "@/lib/photos";
 import { formatPrix, formatKm, carrosserieLabel, specValue } from "@/lib/format";
 import VehicleGallery from "@/components/VehicleGallery";
 import OffreButton from "@/components/OffreButton";
+import PlusPhotosButton from "@/components/PlusPhotosButton";
+import VehicleDescription from "@/components/VehicleDescription";
 import ServiceButtons from "@/components/ServiceButtons";
 import { getLocale } from "@/lib/getLocale";
 import { t } from "@/lib/i18n";
@@ -49,7 +51,7 @@ export default async function FicheVehicule({
   ];
 
   // Description : anglais si dispo en mode EN, sinon la version française.
-  // 1re ligne = phrase d'intro, les suivantes = caractéristiques (rangées).
+  // Le rendu (titres, paragraphes, puces) est géré par <VehicleDescription>.
   const descEn =
     typeof v.description_en === "string" && v.description_en.trim()
       ? v.description_en
@@ -57,11 +59,6 @@ export default async function FicheVehicule({
   const descSource = locale === "en" ? descEn ?? v.description : v.description;
   const descText: string =
     typeof descSource === "string" ? descSource : "";
-  // Toutes les lignes de la description vont dans la section Équipements.
-  const descPoints: string[] = descText
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
 
   return (
     <div className="contenu page fiche">
@@ -88,6 +85,11 @@ export default async function FicheVehicule({
 
           <div className="fiche-actions">
             <OffreButton
+              vehicleId={v.id}
+              vehicleLabel={`${v.make} ${v.model} ${v.year}`}
+              locale={locale}
+            />
+            <PlusPhotosButton
               vehicleId={v.id}
               vehicleLabel={`${v.make} ${v.model} ${v.year}`}
               locale={locale}
@@ -127,22 +129,16 @@ export default async function FicheVehicule({
         </dl>
       </section>
 
-      {/* Équipements / détails (issus de la description) */}
-      {descPoints.length > 0 && (
+      {/* Description complète (titres, paragraphes et puces) */}
+      {descText.trim().length > 0 && (
         <section
-          className="fiche-equip"
-          aria-label={t(locale, "fiche.equipment_title")}
+          className="fiche-desc"
+          aria-label={t(locale, "fiche.description_title")}
         >
           <h2 className="fiche-section-titre">
-            {t(locale, "fiche.equipment_title")}
+            {t(locale, "fiche.description_title")}
           </h2>
-          <ul className="equip-grille">
-            {descPoints.map((point, i) => (
-              <li key={i} className={point.length > 55 ? "equip-long" : ""}>
-                {point}
-              </li>
-            ))}
-          </ul>
+          <VehicleDescription text={descText} />
         </section>
       )}
     </div>
