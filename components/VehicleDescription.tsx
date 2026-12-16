@@ -59,10 +59,9 @@ export default function VehicleDescription({ text }: { text: string }) {
   };
 
   for (const line of lines) {
-    if (line === "") {
-      flush();
-      continue;
-    }
+    // Une ligne vide ne coupe PAS une liste : des puces séparées par des lignes
+    // vides restent regroupées (chaque paragraphe est déjà un bloc par ligne).
+    if (line === "") continue;
     if (BULLET_RE.test(line)) {
       list.push(line.replace(BULLET_RE, ""));
       continue;
