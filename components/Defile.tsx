@@ -15,28 +15,37 @@ export default function Defile({ locale }: { locale: Locale }) {
   const piste = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Suit le doigt de l'utilisateur : pas d'animation autonome.
+    // Navigateurs récents : le CSS suit le défilement lui-même, hors du fil
+    // principal (fluide sur téléphone). Le code ci-dessous sert aux autres.
+    if (CSS.supports("animation-timeline: scroll()")) return;
     let image = 0;
     let boucle = 0;
-    const mesurer = () => {
-      boucle = (piste.current?.scrollWidth ?? 0) / 2;
-    };
-    const placer = () => {
+    let actuel = window.scrollY * 0.5;
+    // On rejoint la position visée en douceur : pas d'à-coups entre deux
+    // événements de défilement.
+    const animer = () => {
       image = 0;
       const el = piste.current;
       if (!el || !boucle) return;
-      el.style.transform = `translate3d(${-((window.scrollY * 0.6) % boucle)}px,0,0)`;
+      const vise = window.scrollY * 0.5;
+      actuel += (vise - actuel) * 0.18;
+      if (Math.abs(vise - actuel) < 0.3) actuel = vise;
+      else image = requestAnimationFrame(animer);
+      el.style.transform = `translate3d(${-(actuel % boucle)}px,0,0)`;
     };
-    const auDefilement = () => {
-      if (!image) image = requestAnimationFrame(placer);
+    const relancer = () => {
+      if (!image) image = requestAnimationFrame(animer);
+    };
+    const mesurer = () => {
+      boucle = (piste.current?.scrollWidth ?? 0) / 2;
+      relancer();
     };
     mesurer();
-    placer();
     document.fonts?.ready.then(mesurer);
+    window.addEventListener("scroll", relancer, { passive: true });
     window.addEventListener("resize", mesurer, { passive: true });
-    window.addEventListener("scroll", auDefilement, { passive: true });
     return () => {
-      window.removeEventListener("scroll", auDefilement);
+      window.removeEventListener("scroll", relancer);
       window.removeEventListener("resize", mesurer);
       cancelAnimationFrame(image);
     };

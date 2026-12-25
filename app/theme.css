@@ -490,3 +490,14 @@
 .politique h2 { font-size: 1.05rem; margin: 32px 0 8px; }
 .form-confid { margin: 12px 0 0; font-size: .75rem; color: var(--gris-2); }
 .pied-confid { font-size: .8rem; margin-right: 18px; }
+
+/* Bandeau : suit le défilement directement en CSS quand le navigateur le permet */
+@supports (animation-timeline: scroll()) {
+  .defile-piste, .defile:hover .defile-piste {
+    animation: bandeau-defilement linear both !important;
+    animation-timeline: scroll(root block) !important;
+    animation-range: 0px 1800px !important;
+    animation-duration: auto !important; animation-iteration-count: 1 !important;
+    animation-play-state: running !important; }
+}
+@keyframes bandeau-defilement { from { transform: translate3d(0,0,0); } to { transform: translate3d(-40%,0,0); } }
