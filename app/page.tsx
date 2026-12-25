@@ -1,9 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMeta } from "@/lib/seo";
 import Hero from "@/components/Hero";
+import Defile from "@/components/Defile";
 import VehicleCard from "@/components/VehicleCard";
 import { getPublishedVehicles } from "@/lib/data";
 import { getLocale } from "@/lib/getLocale";
 import { t } from "@/lib/i18n";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return locale === "en"
+    ? pageMeta("/", locale, "Reeby Auto · Exceptional vehicles in Montreal", "Sports, luxury and collector cars in Greater Montreal. Buy or sell your vehicle with Reeby Auto.")
+    : pageMeta("/", locale, "Reeby Auto · Véhicules d'exception à Montréal", "Voitures sport, de luxe et de collection dans la grande région de Montréal. Achetez ou vendez avec Reeby Auto.");
+}
 
 export default async function Accueil() {
   const locale = await getLocale();
@@ -18,9 +28,10 @@ export default async function Accueil() {
   return (
     <>
       <Hero locale={locale} />
+      <Defile locale={locale} />
 
       <section id="vehicules" className="contenu vehicules">
-        <header className="vehicules-tete">
+        <header className="vehicules-tete" data-ghost={t(locale, "nav.inventory")}>
           <div>
             <p className="surtitre">{t(locale, "home.eyebrow")}</p>
             <h2 className="vehicules-titre display">{t(locale, "home.title")}</h2>
@@ -32,16 +43,11 @@ export default async function Accueil() {
 
         {vehicules && vehicules.length > 0 ? (
           <>
-            <div className="vehicules-featured">
-              <VehicleCard v={vehicules[0]} featured locale={locale} />
+            <div className="vehicules-grille">
+              {vehicules.map((v, i) => (
+                <VehicleCard key={v.slug} v={v} priority={i < 2} locale={locale} />
+              ))}
             </div>
-            {vehicules.length > 1 && (
-              <div className="vehicules-grille">
-                {vehicules.slice(1).map((v) => (
-                  <VehicleCard key={v.slug} v={v} locale={locale} />
-                ))}
-              </div>
-            )}
           </>
         ) : (
           <p className="vehicules-vide">{t(locale, "home.empty")}</p>

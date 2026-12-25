@@ -1,4 +1,5 @@
 import React from "react";
+import { BULLET_RE, isHeading, extrairePrincipales } from "@/lib/description";
 
 /**
  * Rend la description d'un véhicule, écrite en « Markdown léger » par l'admin :
@@ -24,82 +25,161 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   );
 }
 
-const BULLET_RE = /^\s*[-–—•]\s+/;
+// Détails sans intérêt pour l'acheteur, écartés de la liste principale.
+const BANAL_RE = /(sorties? d.échappement|embouts?|exhaust (tips|outlets)|quad exhaust|emblèmes?|écussons?|emblems?|badg|logos?|lettrage|injection|soupapes|valves?\b|arbres? à cames|camshaft|cylindrée|displacement|pommeau|shift knob|instrumentation|disques|brake (discs|rotors)|pneu(s|matiques)? .*dimension|\d{3}\/\d{2}\s*z?r\s*\d{2}|tapis|floor mats|porte-gobelets?|cup ?holders?)/i;
+const MAX_PRINCIPALES = 10;
+const MOTEUR_RE = /\b([VW](6|8|10|12)|flat.?6|boxer|[46] cylindres|[46].cylinder)\b|moteur .*(litres?|\d[.,]\d ?L)|\d[.,]\d[- ]?(litre|liter)/i;
+const PUISSANCE_RE = /\d{3}\s*(chevaux|hp\b|ch\b|horsepower)/i;
+const BOITE_RE = /(boîte|transmission|gearbox).*(rapports|vitesses|manuelle|automatique|speed|manual|automatic|PDK|tronic)/i;
+const INTERIEUR_RE = /(cuir|sellerie|intérieur|habitacle|alcantara|leather|interior|upholstery)/i;
+const SUIVI_RE = /(\bneu(fs?|ves?)\b|remplac|entretien|vidange|garantie|carfax|\bPPF\b|pellicule de protection|céramique|akrapovi|échappement .*(sport|performance|F1)|stage ?\d|reprogramm|modifi|installé|accident|warranty|replaced|\bnew\b|serviced|maintenance|ceramic|upgrade)/i;
+// Grade d'essence : sans intérêt ici.
+const CARBURANT_RE = /(octane|essence (9\d|super)|premium fuel|carburant)/i;
 
-function isHeading(line: string): boolean {
-  if (/^\*\*.+\*\*$/.test(line)) return true; // ligne entièrement en gras
-  const plain = line.replace(/\*\*/g, "");
-  if (plain.length <= 48 && /:\s*$/.test(plain)) return true; // « Titre : »
-  if (
-    plain.length >= 6 &&
-    plain.length <= 48 &&
-    !/\d/.test(plain) && // exclut les specs type « V8 4.3L », « BMW M6 »
-    /[A-ZÀ-ÖØ-Þ]/.test(plain) &&
-    plain === plain.toUpperCase() &&
-    !/[.!?]$/.test(plain)
-  )
-    return true; // TITRE EN MAJUSCULES (ex. CARACTÉRISTIQUES)
-  return false;
-}
+// Lignes promotionnelles redondantes sur le site lui-même.
+const PROMO_RE = /^(reeby radar\b|reeby auto\s*[—–-]|découvrez (ce|d.autres)|discover (this|more|other))/i;
+// Avis légal de Reeby : toujours conservé, en petit, à la fin.
+const AVIS_RE = /(n.est ni propriétaire|neither (owns|the owner)|is not the owner|does not own|visuels générés|ai[- ]generated)/i;
+// Déjà affichés dans le prix ou les spécifications.
+const REDITE_RE = /^(prix demandé|asking price|kilométrage|mileage)\s*[:—–]\s*(environ\s*|approximately\s*)?[\d\s.,]+\s*(\$|km)?\s*(cad)?\s*$/i;
+const FAIT_RE = /^([^:—–.]{3,30}?)\s*[:—–]\s+(.{1,90})$/;
 
 type Block =
   | { type: "p"; text: string }
   | { type: "h"; text: string }
   | { type: "ul"; items: string[] };
 
-export default function VehicleDescription({ text }: { text: string }) {
-  const lines = text.split("\n").map((l) => l.trim());
-  const blocks: Block[] = [];
+function rendreBlocs(blocks: Block[], cle: string) {
+  return blocks.map((b, i) => {
+    const k = `${cle}-${i}`;
+    if (b.type === "ul") {
+      return (
+        <ul key={k} className="desc-ul">
+          {b.items.map((it, j) => (
+            <li key={j}>{renderInline(it, `${k}-${j}`)}</li>
+          ))}
+        </ul>
+      );
+    }
+    return (
+      <p key={k} className="desc-p">
+        {renderInline(b.text, k)}
+      </p>
+    );
+  });
+}
+
+export default function VehicleDescription({
+  text,
+  locale = "fr",
+  interieur,
+}: {
+  text: string;
+  locale?: string;
+  interieur?: string | null;
+}) {
+  const intro: Block[] = [];
+  const sections: string[] = [];
+  // Secours : certaines fiches placent leur présentation sous un sous-titre.
+  const secours: Block[] = [];
+  const avis: string[] = [];
   let list: string[] = [];
   const flush = () => {
     if (list.length) {
-      blocks.push({ type: "ul", items: list });
+      if (!sections.length) intro.push({ type: "ul", items: list });
       list = [];
     }
   };
 
-  for (const line of lines) {
-    // Une ligne vide ne coupe PAS une liste : des puces séparées par des lignes
-    // vides restent regroupées (chaque paragraphe est déjà un bloc par ligne).
+  const { reste, items } = extrairePrincipales(text);
+  // Toutes les puces et lignes « Étiquette : valeur » de la fiche.
+  const candidats = text
+    .split("\n")
+    .map((l) => l.trim().replace(/\*\*/g, ""))
+    .map((l) => (BULLET_RE.test(l) ? l.replace(BULLET_RE, "") : FAIT_RE.exec(l)?.[2] ?? ""))
+    .filter((l) => l && l.length <= 110 && !BANAL_RE.test(l) && !CARBURANT_RE.test(l));
+  const pris = new Set<string>();
+  const prendre = (motif: RegExp, max = 1) => {
+    const r = candidats.filter((l) => motif.test(l) && !pris.has(l)).slice(0, max);
+    r.forEach((l) => pris.add(l));
+    return r;
+  };
+  const essentiel = [
+    ...prendre(MOTEUR_RE),
+    ...prendre(PUISSANCE_RE),
+    ...prendre(BOITE_RE),
+  ];
+  const dedans = prendre(INTERIEUR_RE);
+  if (!dedans.length && interieur) {
+    dedans.push(`${locale === "en" ? "Interior" : "Intérieur"} : ${interieur}`);
+  }
+  const suivi = prendre(SUIVI_RE, 6);
+  const principales = [...essentiel, ...dedans];
+  for (const it of items) {
+    if (principales.length >= MAX_PRINCIPALES) break;
+    // Pas de doublon moteur / boîte, ni de kilométrage (déjà dans les spécifications).
+    if (MOTEUR_RE.test(it) || PUISSANCE_RE.test(it) || BOITE_RE.test(it) || /\d\s*km\b/i.test(it)) continue;
+    if (!pris.has(it) && !BANAL_RE.test(it) && !CARBURANT_RE.test(it)) principales.push(it);
+  }
+
+  for (const brute of reste.split("\n")) {
+    const line = brute.trim();
     if (line === "") continue;
+    const nu = line.replace(/\*\*/g, "");
     if (BULLET_RE.test(line)) {
       list.push(line.replace(BULLET_RE, ""));
       continue;
     }
     flush();
-    if (isHeading(line)) {
-      blocks.push({ type: "h", text: line.replace(/^\*\*|\*\*$/g, "") });
-    } else {
-      blocks.push({ type: "p", text: line });
+    if (AVIS_RE.test(nu)) avis.push(nu);
+    else if (PROMO_RE.test(nu) || REDITE_RE.test(nu)) continue;
+    else if (isHeading(line)) sections.push(nu);
+    else {
+      // Les lignes « Étiquette : valeur » répètent les spécifications.
+      if (!sections.length) {
+        if (!FAIT_RE.test(nu)) intro.push({ type: "p", text: line });
+      } else if (nu.length > 120 && secours.length < 2) secours.push({ type: "p", text: line });
     }
   }
   flush();
 
+  const longueur = intro.reduce((n, b) => n + (b.type === "p" ? b.text.length : 0), 0);
+  if (longueur < 150) intro.push(...secours);
+
   return (
     <div className="desc-riche">
-      {blocks.map((b, i) => {
-        if (b.type === "h") {
-          return (
-            <h3 key={i} className="desc-h">
-              {renderInline(b.text, `h${i}`)}
-            </h3>
-          );
-        }
-        if (b.type === "ul") {
-          return (
-            <ul key={i} className="desc-ul">
-              {b.items.map((it, j) => (
-                <li key={j}>{renderInline(it, `u${i}-${j}`)}</li>
-              ))}
-            </ul>
-          );
-        }
-        return (
-          <p key={i} className="desc-p">
-            {renderInline(b.text, `p${i}`)}
-          </p>
-        );
-      })}
+      <div className="desc-intro">{rendreBlocs(intro, "i")}</div>
+      {principales.length > 0 && (
+        <div className="desc-principales">
+          <h3 className="desc-h">
+            {locale === "en" ? "Key features" : "Caractéristiques principales"}
+          </h3>
+          <ul>
+            {principales.map((it, i) => (
+              <li key={i}>{renderInline(it, `c${i}`)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {suivi.length > 0 && (
+        <div className="desc-principales">
+          <h3 className="desc-h">
+            {locale === "en" ? "Service and upgrades" : "Entretien et modifications"}
+          </h3>
+          <ul>
+            {suivi.map((it, i) => (
+              <li key={i}>{renderInline(it, `e${i}`)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {avis.length > 0 && (
+        <div className="desc-note">
+          {avis.map((a, i) => (
+            <p key={i}>{a}</p>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

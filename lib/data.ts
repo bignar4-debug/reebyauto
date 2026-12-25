@@ -16,7 +16,7 @@ import { supabase } from "@/lib/supabase";
 // principale (is_primary) sert à la carte. Cela divise par ~7 à 10 le poids de
 // la requête ET de la charge sérialisée envoyée au navigateur (liste complète).
 const CARD_FIELDS =
-  "slug, make, model, year, price, mileage_km, body_type, status, display_order, vehicle_photos(storage_path)";
+  "slug, make, model, year, price, mileage_km, body_type, transmission, drivetrain, fuel, exterior_color, status, display_order, vehicle_photos(storage_path)";
 
 const REVALIDATE = 120; // secondes : un nouveau véhicule apparaît en ≤ 2 min
 
@@ -35,7 +35,7 @@ export const getPublishedVehicles = unstable_cache(
       .order("display_order", { ascending: true });
     return data ?? [];
   },
-  ["published-vehicles"],
+  ["published-vehicles-v2"],
   { revalidate: REVALIDATE, tags: ["vehicles"] }
 );
 

@@ -27,44 +27,25 @@ type Vehicle = {
 
 export default function VehicleCard({
   v,
-  featured = false,
+  priority = false,
   locale = "fr",
 }: {
   v: Vehicle;
-  featured?: boolean;
+  priority?: boolean;
   locale?: Locale;
 }) {
-  const statut = t(locale, `status.${v.status}`);
   const primary = primaryPhotoUrl(v.vehicle_photos);
-  // Carte d'inventaire : image redimensionnée (petite) → chargement rapide.
-  // Sans photo, on affiche la silhouette SVG (voir plus bas).
-  // Largeur/qualité adaptées à la taille d'affichage → fichiers bien plus
-  // légers (52 cartes sur l'inventaire). La vedette (LCP de l'accueil) un peu
-  // plus grande et chargée en priorité.
-  const img = primary
-    ? sizedPhotoUrl(primary, featured ? 900 : 560, 70)
-    : null;
-  // Variantes multi-largeurs : le navigateur choisit selon la taille affichée
-  // et la densité d'écran (écran 1× = fichier plus léger qu'un 2×).
+  // La photo entière reste visible (contain). Le navigateur choisit la largeur
+  // selon la taille affichée et la densité d'écran.
+  const img = primary ? sizedPhotoUrl(primary, 900, 72) : null;
   const srcSet = primary
-    ? photoSrcSet(
-        primary,
-        featured ? [600, 800, 1000, 1200] : [360, 480, 640, 760],
-        70
-      )
+    ? photoSrcSet(primary, [480, 640, 900, 1200], 72)
     : null;
-  // Taille d'affichage approximative de la carte selon la grille responsive.
-  const sizes = featured
-    ? "(max-width: 720px) 100vw, 50vw"
-    : "(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 360px";
+  const sizes = "(max-width: 640px) 100vw, (max-width: 860px) 50vw, 400px";
 
   return (
-    <Link
-      href={`/vehicule/${v.slug}`}
-      className={`vcard panneau ${featured ? "vcard--featured" : ""}`}
-    >
+    <Link href={`/vehicule/${v.slug}`} className="vcard">
       <div className="vcard-media">
-        <span className={`badge badge-${v.status}`}>{statut}</span>
         {(v.status === "reserved" || v.status === "sold") && (
           <div className={`media-overlay media-overlay--${v.status}`}>
             <span>{t(locale, `status.${v.status}`)}</span>
@@ -78,8 +59,8 @@ export default function VehicleCard({
             {...(srcSet ? { srcSet, sizes } : {})}
             alt={`${v.make} ${v.model}`}
             className="vcard-photo"
-            loading={featured ? "eager" : "lazy"}
-            fetchPriority={featured ? "high" : "auto"}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             decoding="async"
           />
         ) : (
@@ -104,12 +85,12 @@ export default function VehicleCard({
 
       <div className="vcard-body">
         <h3 className="vcard-titre">
-          {v.make} {v.model}
+          {v.year} {v.make} {v.model}
         </h3>
-        <p className="vcard-meta mono">
-          {v.year} · {formatKm(v.mileage_km, locale)}
+        <span className="vcard-prix">{formatPrix(v.price, locale)}</span>
+        <p className="vcard-meta">
+          {formatKm(v.mileage_km, locale)}
         </p>
-        <p className="vcard-prix mono">{formatPrix(v.price, locale)}</p>
       </div>
     </Link>
   );

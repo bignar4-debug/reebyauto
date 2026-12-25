@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ADMIN_USER_ID } from "@/lib/admin";
 import SignOutButton from "@/components/admin/SignOutButton";
-import { formatPrix, formatKm } from "@/lib/format";
+import AdminListe from "@/components/admin/AdminListe";
 
 export const metadata: Metadata = {
   title: "Admin · Reeby Auto",
@@ -12,12 +12,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-
-const STATUTS: Record<string, string> = {
-  available: "Disponible",
-  reserved: "Réservé",
-  sold: "Vendu",
-};
 
 export default async function AdminDashboard() {
   const supabase = await createSupabaseServer();
@@ -28,15 +22,15 @@ export default async function AdminDashboard() {
 
   const { data: vehicules } = await supabase
     .from("vehicles")
-    .select("id, make, model, year, price, mileage_km, status, published")
+    .select("id, make, model, year, price, mileage_km, status, published, vehicle_photos(storage_path, is_primary, position)")
     .order("display_order", { ascending: true });
 
   return (
     <div className="contenu admin">
-      <header className="admin-tete">
+      <header className="admin-tete" data-ghost="Admin">
         <div>
-          <p className="surtitre">Admin</p>
-          <h1 className="admin-titre">Inventaire</h1>
+          <h1 className="admin-titre display">Inventaire</h1>
+          <p className="admin-compte">{vehicules?.length ?? 0} véhicules</p>
         </div>
         <div className="admin-actions">
           <Link href="/admin/nouveau" className="btn btn-primaire">
@@ -46,41 +40,7 @@ export default async function AdminDashboard() {
         </div>
       </header>
 
-      <div className="admin-liste">
-        <div className="admin-ligne admin-ligne--tete">
-          <span>Véhicule</span>
-          <span>Prix</span>
-          <span>Statut</span>
-          <span>En ligne</span>
-          <span></span>
-        </div>
-        {vehicules && vehicules.length > 0 ? (
-          vehicules.map((v) => (
-            <div key={v.id} className="admin-ligne">
-              <span className="admin-veh">
-                <strong>
-                  {v.make} {v.model}
-                </strong>
-                <em className="mono">
-                  {v.year} · {formatKm(v.mileage_km)}
-                </em>
-              </span>
-              <span className="mono">{formatPrix(v.price)}</span>
-              <span className={`admin-statut admin-statut--${v.status}`}>
-                {STATUTS[v.status] ?? v.status}
-              </span>
-              <span>{v.published ? "Oui" : "Non"}</span>
-              <span>
-                <Link href={`/admin/vehicule/${v.id}`} className="admin-modifier">
-                  Modifier
-                </Link>
-              </span>
-            </div>
-          ))
-        ) : (
-          <p className="vehicules-vide">Aucun véhicule. Ajoutez-en un.</p>
-        )}
-      </div>
+      <AdminListe vehicules={vehicules ?? []} />
     </div>
   );
 }

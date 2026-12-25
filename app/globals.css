@@ -550,11 +550,11 @@ h1, h2, h3, h4 {
   pointer-events: none;
   background: conic-gradient(
     from var(--ring-a),
-    rgba(200, 162, 92, 0) 0deg,
-    rgba(200, 162, 92, 0) 230deg,
-    rgba(200, 162, 92, 0.85) 315deg,
-    #fff2cf 345deg,
-    rgba(200, 162, 92, 0.85) 360deg
+    rgba(178, 140, 78, 0) 0deg,
+    rgba(178, 140, 78, 0) 230deg,
+    rgba(178, 140, 78, 0.85) 315deg,
+    #f3e2bd 345deg,
+    rgba(178, 140, 78, 0.85) 360deg
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;

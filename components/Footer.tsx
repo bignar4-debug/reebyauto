@@ -1,4 +1,5 @@
 import Image from "next/image";
+import LangToggle from "@/components/LangToggle";
 import SocialLinks from "@/components/SocialLinks";
 import { CONTACT } from "@/lib/social";
 import { t, type Locale } from "@/lib/i18n";
@@ -40,6 +41,10 @@ export default function Footer({ locale }: { locale: Locale }) {
       </div>
 
       <div className="pied-bas">
+        <LangToggle current={locale} />
+        <a href={locale === "en" ? "/en/confidentialite" : "/confidentialite"} className="pied-confid">
+          {locale === "en" ? "Privacy policy" : "Politique de confidentialité"}
+        </a>
         <p className="pied-credit">
           {t(locale, "footer.designed_by")}{" "}
           <a

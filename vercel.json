@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/verifier-marketplace", "schedule": "0 13 * * *" },
+    { "path": "/api/verifier-marketplace", "schedule": "0 14 * * *" }
+  ]
+}

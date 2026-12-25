@@ -1,5 +1,7 @@
 "use client";
 
+import { suivre } from "@/lib/analytics";
+import NoteConfidentialite from "@/components/NoteConfidentialite";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -63,6 +65,7 @@ export default function VendezForm({ locale = "fr" }: { locale?: Locale }) {
       });
       if (!res.ok) throw new Error("send_failed");
       setEnvoye(true);
+      suivre("generate_lead", { formulaire: "vendre" });
       reset();
     } catch {
       setErreur(true);
@@ -177,6 +180,7 @@ export default function VendezForm({ locale = "fr" }: { locale?: Locale }) {
       <button type="submit" className="btn btn-primaire" disabled={isSubmitting}>
         {isSubmitting ? t(locale, "form.sending") : t(locale, "form.send_request")}
       </button>
+      <NoteConfidentialite locale={locale} />
     </form>
   );
 }

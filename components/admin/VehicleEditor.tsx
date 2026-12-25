@@ -6,6 +6,7 @@ import imageCompression from "browser-image-compression";
 import { createSupabaseBrowser } from "@/lib/supabase/browser";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 import { slugify, CARROSSERIE_OPTIONS } from "@/lib/format";
+import { extrairePrincipales, composerDescription } from "@/lib/description";
 
 type Photo = {
   id: string;
@@ -45,9 +46,11 @@ const str = (v: unknown) => (v == null ? "" : String(v));
 export default function VehicleEditor({
   vehicle,
   initialPhotos,
+  initialMarketplace = "",
 }: {
   vehicle: VehicleRow | null;
   initialPhotos: Photo[];
+  initialMarketplace?: string;
 }) {
   const router = useRouter();
   const supabase = createSupabaseBrowser();
@@ -65,7 +68,6 @@ export default function VehicleEditor({
     fuel: str(vehicle?.fuel),
     exterior_color: str(vehicle?.exterior_color),
     interior_color: str(vehicle?.interior_color),
-    description: str(vehicle?.description),
     description_en: str(vehicle?.description_en),
     slug: str(vehicle?.slug),
     status: str(vehicle?.status) || "available",
@@ -74,6 +76,20 @@ export default function VehicleEditor({
     display_order: str(vehicle?.display_order ?? 0),
   });
   const [photos, setPhotos] = useState<Photo[]>(initialPhotos);
+  // La liste principale est rangée dans la description ; ici elle a sa case.
+  const [depart] = useState(() => {
+    const { reste, items } = extrairePrincipales(str(vehicle?.description));
+    return { reste, liste: items.join("\n") };
+  });
+  const [texte, setTexte] = useState(depart.reste);
+  const [liste, setListe] = useState(depart.liste);
+  // Inchangé = on conserve exactement le texte d'origine.
+  const descriptionFr =
+    texte === depart.reste && liste === depart.liste
+      ? str(vehicle?.description)
+      : composerDescription(texte, liste);
+  const [marketplace, setMarketplace] = useState(initialMarketplace);
+  const [lienEnregistre, setLienEnregistre] = useState(initialMarketplace);
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -98,13 +114,13 @@ export default function VehicleEditor({
   }
 
   async function handleTranslate() {
-    if (!f.description.trim()) {
+    if (!descriptionFr.trim()) {
       setMsg("Écrivez d'abord la description en français.");
       return;
     }
     setTranslating(true);
     setMsg(null);
-    const en = await translateFr(f.description);
+    const en = await translateFr(descriptionFr);
     setTranslating(false);
     if (en) {
       set("description_en", en);
@@ -123,10 +139,34 @@ export default function VehicleEditor({
     return Number.isFinite(n) ? n : null;
   };
 
+  // Lien privé (table séparée, lisible par l'admin seulement).
+  async function saveLien(id: string): Promise<string | null> {
+    const url = marketplace.trim();
+    if (url === lienEnregistre.trim()) return null;
+    const { error } = url
+      ? await supabase.from("marketplace_links").upsert({
+          vehicle_id: id,
+          url,
+          sold_at: null,
+          notified_at: null,
+          checked_at: null,
+          fail_count: 0,
+        })
+      : await supabase.from("marketplace_links").delete().eq("vehicle_id", id);
+    if (error) return "Véhicule enregistré, mais pas le lien Marketplace : " + error.message;
+    setLienEnregistre(url);
+    return null;
+  }
+
   async function save() {
     setMsg(null);
     if (!f.make.trim() || !f.model.trim()) {
       setMsg("Marque et modèle sont requis.");
+      return;
+    }
+    const lien = marketplace.trim();
+    if (lien && !/^https:\/\/(www\.|m\.|web\.)?facebook\.com\//.test(lien)) {
+      setMsg("Le lien Marketplace doit commencer par https://www.facebook.com/");
       return;
     }
     setSaving(true);
@@ -136,8 +176,8 @@ export default function VehicleEditor({
     // Anglais : si laissé vide, on le génère automatiquement depuis le français
     // (aucune double saisie). Si la traduction échoue, on garde null (repli FR).
     let descEn = f.description_en.trim();
-    if (!descEn && f.description.trim()) {
-      descEn = await translateFr(f.description);
+    if (!descEn && descriptionFr.trim()) {
+      descEn = await translateFr(descriptionFr);
       if (descEn) set("description_en", descEn);
     }
 
@@ -154,7 +194,7 @@ export default function VehicleEditor({
       fuel: f.fuel.trim() || null,
       exterior_color: f.exterior_color.trim() || null,
       interior_color: f.interior_color.trim() || null,
-      description: f.description.trim() || null,
+      description: descriptionFr.trim() || null,
       description_en: descEn || null,
       status: f.status,
       published: f.published,
@@ -167,12 +207,14 @@ export default function VehicleEditor({
         .from("vehicles")
         .update(payload)
         .eq("id", vehicleId);
-      setSaving(false);
       if (error) {
+        setSaving(false);
         setMsg("Erreur : " + error.message);
         return;
       }
-      setMsg("Enregistré.");
+      const erreurLien = await saveLien(vehicleId);
+      setSaving(false);
+      setMsg(erreurLien ?? "Enregistré.");
       router.refresh();
     } else {
       const { data, error } = await supabase
@@ -180,11 +222,14 @@ export default function VehicleEditor({
         .insert(payload)
         .select("id")
         .single();
-      setSaving(false);
       if (error || !data) {
+        setSaving(false);
         setMsg("Erreur : " + (error?.message ?? "création impossible"));
         return;
       }
+      const erreurLien = await saveLien(data.id);
+      setSaving(false);
+      if (erreurLien) alert(erreurLien);
       router.push(`/admin/vehicule/${data.id}`);
       router.refresh();
     }
@@ -276,6 +321,7 @@ export default function VehicleEditor({
     <div className="editor">
       <div className="form">
         <div className="form-grille">
+          <h2 className="editor-groupe">Véhicule</h2>
           <Field label="Marque" v={f.make} on={(x) => set("make", x)} />
           <Field label="Modèle" v={f.model} on={(x) => set("model", x)} />
           <Field label="Année" v={f.year} on={(x) => set("year", x)} num />
@@ -321,6 +367,7 @@ export default function VehicleEditor({
             on={(x) => set("display_order", x)}
             num
           />
+          <h2 className="editor-groupe">Caractéristiques</h2>
           <Field
             label="Transmission"
             v={f.transmission}
@@ -342,15 +389,30 @@ export default function VehicleEditor({
             v={f.interior_color}
             on={(x) => set("interior_color", x)}
           />
+          <h2 className="editor-groupe">Description</h2>
           <div className="champ champ-large">
-            <label>
-              Description — français (1re ligne = intro, lignes suivantes =
-              caractéristiques)
+            <label htmlFor="e-texte">
+              Description — français (quelques phrases de présentation). Seul le
+              texte avant le premier sous-titre s&apos;affiche sur le site.
             </label>
             <textarea
+              id="e-texte"
               rows={7}
-              value={f.description}
-              onChange={(e) => set("description", e.target.value)}
+              value={texte}
+              onChange={(e) => setTexte(e.target.value)}
+            />
+          </div>
+          <div className="champ champ-large">
+            <label htmlFor="e-liste">
+              Caractéristiques principales — une par ligne (moteur, intérieur et
+              entretien sont repris automatiquement)
+            </label>
+            <textarea
+              id="e-liste"
+              rows={7}
+              value={liste}
+              onChange={(e) => setListe(e.target.value)}
+              placeholder={"Toit panoramique\nSièges en cuir\nCaméra de recul"}
             />
           </div>
           <div className="champ champ-large">
@@ -374,6 +436,21 @@ export default function VehicleEditor({
               placeholder="Laissez vide : l'anglais sera généré à partir du français à l'enregistrement."
             />
           </div>
+          <h2 className="editor-groupe">Facebook Marketplace (privé)</h2>
+          <div className="champ champ-large">
+            <label htmlFor="e-marketplace">
+              Lien de l&apos;annonce — jamais affiché sur le site. Vous recevez un
+              courriel à 9 h si elle est marquée vendue.
+            </label>
+            <input
+              id="e-marketplace"
+              type="url"
+              value={marketplace}
+              onChange={(e) => setMarketplace(e.target.value)}
+              placeholder="https://www.facebook.com/share/…"
+            />
+          </div>
+          <h2 className="editor-groupe">Visibilité</h2>
           <div className="champ champ-large editor-toggles">
             <label className="editor-check">
               <input

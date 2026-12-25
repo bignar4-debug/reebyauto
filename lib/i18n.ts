@@ -52,7 +52,7 @@ const dict: Record<Locale, Record<string, string>> = {
     "inv.eyebrow": "Inventaire",
     "inv.title": "Notre inventaire",
     "inv.sub":
-      "Des véhicules d'exception, inspectés et jamais accidentés. Vente de particulier : une seule taxe.",
+      "Des véhicules d'exception, inspectés. Vente de particulier : une seule taxe.",
     "inv.empty": "Aucun véhicule pour le moment. Revenez bientôt.",
 
     "filter.button": "Filtres",
@@ -173,7 +173,7 @@ const dict: Record<Locale, Record<string, string>> = {
     "about.p2_a": "Sa ",
     "about.p2_strong": "connaissance approfondie du marché",
     "about.p2_b":
-      " lui permet d'évaluer un véhicule avec justesse, de déceler l'exception et d'éviter les pièges. Chaque voiture qu'il propose est inspectée, jamais accidentée, et sélectionnée avec la même rigueur qu'il appliquerait à la sienne.",
+      " lui permet d'évaluer un véhicule avec justesse, de déceler l'exception et d'éviter les pièges. Chaque voiture qu'il propose est inspectée et sélectionnée avec la même rigueur qu'il appliquerait à la sienne.",
 
     "contact.eyebrow": "Contact",
     "contact.title": "Parlons de votre projet.",
@@ -237,7 +237,7 @@ const dict: Record<Locale, Record<string, string>> = {
     "inv.eyebrow": "Inventory",
     "inv.title": "Our inventory",
     "inv.sub":
-      "Exceptional vehicles, inspected and never in an accident. Private sale: only one tax.",
+      "Exceptional vehicles, inspected. Private sale: only one tax.",
     "inv.empty": "No vehicles yet. Check back soon.",
 
     "filter.button": "Filters",
@@ -357,7 +357,7 @@ const dict: Record<Locale, Record<string, string>> = {
     "about.p2_a": "His ",
     "about.p2_strong": "deep knowledge of the market",
     "about.p2_b":
-      " lets him appraise a vehicle accurately, spot the exceptional and avoid the pitfalls. Every car he offers is inspected, never in an accident, and selected with the same care he would give his own.",
+      " lets him appraise a vehicle accurately, spot the exceptional and avoid the pitfalls. Every car he offers is inspected and selected with the same care he would give his own.",
 
     "contact.eyebrow": "Contact",
     "contact.title": "Let's talk about your project.",

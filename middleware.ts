@@ -8,6 +8,20 @@ import { ADMIN_USER_ID } from "@/lib/admin";
  * et rafraîchit la session (cookies) à chaque requête admin.
  */
 export async function middleware(request: NextRequest) {
+  const chemin = request.nextUrl.pathname;
+  const anglais = chemin === "/en" || chemin.startsWith("/en/");
+  if (anglais || !chemin.startsWith("/admin")) {
+    const entetes = new Headers(request.headers);
+    entetes.delete("x-locale"); // jamais accepté du visiteur
+    if (!anglais) return NextResponse.next({ request: { headers: entetes } });
+    entetes.set("x-locale", "en");
+    const url = request.nextUrl.clone();
+    url.pathname = chemin.slice(3) || "/";
+    const rep = NextResponse.rewrite(url, { request: { headers: entetes } });
+    rep.cookies.set("locale", "en", { path: "/", maxAge: 31536000, sameSite: "lax" });
+    return rep;
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -50,5 +64,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/((?!api|_next|.*\\..*).*)"],
 };

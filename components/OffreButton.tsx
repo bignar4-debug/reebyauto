@@ -1,5 +1,7 @@
 "use client";
 
+import { suivre } from "@/lib/analytics";
+import NoteConfidentialite from "@/components/NoteConfidentialite";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -81,6 +83,7 @@ export default function OffreButton({
       });
       if (!res.ok) throw new Error("send_failed");
       setEnvoye(true);
+      suivre("generate_lead", { formulaire: "offre" });
       reset();
     } catch {
       setErreur(true);
@@ -227,6 +230,7 @@ export default function OffreButton({
                     ? t(locale, "form.sending")
                     : t(locale, "offer.send")}
                 </button>
+                <NoteConfidentialite locale={locale} />
               </form>
             )}
           </div>

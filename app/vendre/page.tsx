@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import VendezForm from "@/components/VendezForm";
 import { getLocale } from "@/lib/getLocale";
 import { t, type Locale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Vendez votre auto · Reeby Auto",
-  description:
-    "On s'occupe de la mise en marché de votre véhicule : annonce optimisée, diffusion et accompagnement. Options Signature et Promotion. Grande région de Montréal.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return locale === "en"
+    ? pageMeta("/vendre", locale, "Sell your car in Montreal · Reeby Auto", "Sell your vehicle in Montreal: optimized listing, promotion, buyer screening and support through the sale.")
+    : pageMeta("/vendre", locale, "Vendre son auto à Montréal · Reeby Auto", "Vendez votre véhicule à Montréal : annonce optimisée, diffusion, qualification des acheteurs et accompagnement jusqu'à la transaction.");
+}
 
 const INCLUS: Record<Locale, string[]> = {
   fr: [
@@ -58,7 +60,7 @@ export default async function Vendez() {
 
   return (
     <div className="contenu page">
-      <header className="page-tete">
+      <header className="page-tete" data-ghost={locale === "en" ? "Sell" : "Vendre"}>
         <p className="surtitre">{t(locale, "sell.eyebrow")}</p>
         <h1 className="page-titre display">{t(locale, "sell.hero_title")}</h1>
         <p className="page-sous">{t(locale, "sell.hero_sub")}</p>

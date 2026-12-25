@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import ContactForm from "@/components/ContactForm";
 import SocialLinks from "@/components/SocialLinks";
 import { CONTACT } from "@/lib/social";
 import { getLocale } from "@/lib/getLocale";
 import { t } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Contact · Reeby Auto",
-  description:
-    "Contactez Reeby Auto (Jonni Langlois) à Montréal. Téléphone, courriel et réseaux sociaux.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return locale === "en"
+    ? pageMeta("/contact", locale, "Contact · Reeby Auto, Montreal", "Contact Reeby Auto in Montreal at 438 526-4388 or by email.")
+    : pageMeta("/contact", locale, "Contact · Reeby Auto, Montréal", "Contactez Reeby Auto à Montréal au 438 526-4388 ou par courriel.");
+}
 
 export default async function Contact() {
   const locale = await getLocale();
   return (
     <div className="contenu page">
-      <header className="page-tete">
+      <header className="page-tete" data-ghost={t(locale, "nav.contact")}>
         <p className="surtitre">{t(locale, "contact.eyebrow")}</p>
         <h1 className="page-titre display">{t(locale, "contact.title")}</h1>
         <p className="page-sous">{t(locale, "contact.sub")}</p>

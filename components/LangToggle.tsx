@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
 
 /**
@@ -10,11 +10,15 @@ import type { Locale } from "@/lib/i18n";
  */
 export default function LangToggle({ current }: { current: Locale }) {
   const router = useRouter();
+  const chemin = usePathname() || "/";
 
   const choisir = (loc: Locale) => {
     if (loc === current) return;
     document.cookie = `locale=${loc}; path=/; max-age=31536000; samesite=lax`;
-    router.refresh();
+    const nu = chemin.replace(/^\/en(?=\/|$)/, "") || "/";
+    const cible = loc === "en" ? `/en${nu === "/" ? "" : nu}` : nu;
+    if (cible === chemin) router.refresh();
+    else window.location.assign(cible);
   };
 
   return (

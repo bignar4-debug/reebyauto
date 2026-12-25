@@ -5,11 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { t, type Locale } from "@/lib/i18n";
-import LangToggle from "@/components/LangToggle";
 
 /**
  * Barre de navigation.
- * Sur l'accueil : cachée en haut (hero plein écran), apparaît dès qu'on défile.
+ * Sur l'accueil : transparente sur le héro, noire dès qu'on défile.
  * Sur les autres pages : toujours visible.
  */
 
@@ -22,18 +21,22 @@ const LIENS = [
 ];
 
 export default function Header({ locale }: { locale: Locale }) {
-  const pathname = usePathname();
+  const pathname = (usePathname() || "/").replace(/^\/en(?=\/|$)/, "") || "/";
   const [ouvert, setOuvert] = useState(false);
   const estAccueil = pathname === "/";
-  const [montre, setMontre] = useState(!estAccueil);
+  const [solide, setSolide] = useState(!estAccueil);
 
   useEffect(() => {
     setOuvert(false);
     if (!estAccueil) {
-      setMontre(true);
+      setSolide(true);
       return;
     }
-    const onScroll = () => setMontre(window.scrollY > window.innerHeight * 0.7);
+    const onScroll = () => {
+      // La barre n'arrive qu'une fois la vidéo entièrement dépassée.
+      const hero = document.querySelector(".hero-v");
+      setSolide(!!hero && hero.getBoundingClientRect().bottom <= 60);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
@@ -47,9 +50,13 @@ export default function Header({ locale }: { locale: Locale }) {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className={`entete ${montre ? "est-visible" : ""}`}>
+    <header className={`entete est-visible ${solide || ouvert ? "" : "cachee"}`}>
       <nav className="nav-inner" aria-label="Navigation principale">
-        <Link href="/" className="nav-logo" onClick={() => setOuvert(false)}>
+        <Link
+          href="/"
+          className="nav-logo"
+          onClick={() => setOuvert(false)}
+        >
           <Image
             src="/logo.png"
             alt="Reeby Auto"
@@ -77,7 +84,6 @@ export default function Header({ locale }: { locale: Locale }) {
         </ul>
 
         <div className="nav-droite">
-          <LangToggle current={locale} />
           {/* Bouton menu : visible seulement sur mobile (via CSS) */}
           <button
             type="button"

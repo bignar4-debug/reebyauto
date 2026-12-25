@@ -33,15 +33,23 @@ export default async function EditVehicule({
     .eq("vehicle_id", id)
     .order("position", { ascending: true });
 
+  const { data: lien } = await supabase
+    .from("marketplace_links")
+    .select("url")
+    .eq("vehicle_id", id)
+    .maybeSingle();
+
   return (
     <div className="contenu admin">
       <Link href="/admin" className="fiche-retour">
         ← Retour à l&apos;inventaire
       </Link>
-      <h1 className="admin-titre">
+      <h1 className="admin-titre display">
         {v.make} {v.model}
       </h1>
-      <VehicleEditor vehicle={v} initialPhotos={photos ?? []} />
+      <VehicleEditor vehicle={v} initialPhotos={photos ?? []}
+        initialMarketplace={lien?.url ?? ""}
+      />
     </div>
   );
 }

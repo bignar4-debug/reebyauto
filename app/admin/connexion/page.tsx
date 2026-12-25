@@ -11,7 +11,7 @@ export default function Connexion() {
     <div className="contenu admin-connexion">
       <div className="admin-login-card panneau">
         <p className="surtitre">Espace admin</p>
-        <h1 className="admin-login-titre">Connexion</h1>
+        <h1 className="admin-login-titre display">Connexion</h1>
         <p className="admin-login-sous">Gérez votre inventaire Reeby Auto.</p>
         <LoginForm />
       </div>

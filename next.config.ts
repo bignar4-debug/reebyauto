@@ -19,17 +19,23 @@ const supabaseHost = supabaseUrl ? new URL(supabaseUrl).hostname : "";
  *   et next/font ; on le durcira avec une CSP à nonce à une phase ultérieure.
  * - Supabase autorisé sur connect-src (API/Realtime) et img-src (Storage).
  */
+const ga = Boolean(process.env.NEXT_PUBLIC_GA_ID);
+const gaScript = ga ? " https://www.googletagmanager.com" : "";
+const gaConnexion = ga
+  ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com"
+  : "";
+
 const csp = [
   "default-src 'self'",
   isDev
-    ? "script-src 'self' 'unsafe-eval' 'unsafe-inline'"
-    : "script-src 'self' 'unsafe-inline'",
+    ? `script-src 'self' 'unsafe-eval' 'unsafe-inline'${gaScript}`
+    : `script-src 'self' 'unsafe-inline'${gaScript}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
+  `img-src 'self' data: blob: ${supabaseOrigin}${gaConnexion}`.trim(),
   "font-src 'self'",
   isDev
-    ? `connect-src 'self' ws: ${supabaseOrigin}`.trim()
-    : `connect-src 'self' ${supabaseOrigin}`.trim(),
+    ? `connect-src 'self' ws: ${supabaseOrigin}${gaConnexion}`.trim()
+    : `connect-src 'self' ${supabaseOrigin}${gaConnexion}`.trim(),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -55,6 +61,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Navigateur sans interface de la vérification Marketplace.
+  outputFileTracingIncludes: {
+    "/api/verifier-marketplace": ["./node_modules/@sparticuz/chromium/bin/**"],
+  },
   // Photos servies directement depuis Supabase Storage (déjà compressées en
   // WebP par l'admin). On DÉSACTIVE l'optimiseur d'images de Vercel : son
   // traitement « à la demande » affichait des images vides au premier chargement

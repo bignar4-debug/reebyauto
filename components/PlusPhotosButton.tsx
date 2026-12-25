@@ -1,5 +1,7 @@
 "use client";
 
+import { suivre } from "@/lib/analytics";
+import NoteConfidentialite from "@/components/NoteConfidentialite";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -80,6 +82,7 @@ export default function PlusPhotosButton({
       });
       if (!res.ok) throw new Error("send_failed");
       setEnvoye(true);
+      suivre("generate_lead", { formulaire: "photos" });
       reset();
     } catch {
       setErreur(true);
@@ -210,6 +213,7 @@ export default function PlusPhotosButton({
                     ? t(locale, "form.sending")
                     : t(locale, "form.send_request")}
                 </button>
+                <NoteConfidentialite locale={locale} />
               </form>
             )}
           </div>

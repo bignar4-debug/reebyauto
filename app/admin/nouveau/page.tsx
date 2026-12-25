@@ -20,7 +20,7 @@ export default async function NouveauVehicule() {
       <Link href="/admin" className="fiche-retour">
         ← Retour à l&apos;inventaire
       </Link>
-      <h1 className="admin-titre">Nouveau véhicule</h1>
+      <h1 className="admin-titre display">Nouveau véhicule</h1>
       <VehicleEditor vehicle={null} initialPhotos={[]} />
     </div>
   );

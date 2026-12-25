@@ -49,6 +49,10 @@ export default function Hero({ locale }: { locale: Locale }) {
         {/* WebM (VP9) d'abord : ~25 % plus léger à qualité identique, pour les
             navigateurs récents. MP4 en secours pour les anciens (vieux Safari/iOS).
             Chaque navigateur ne télécharge qu'une seule des deux sources. */}
+        {/* Téléphone en mode portrait : seule la partie centrale est visible,
+            on ne télécharge donc qu'elle. */}
+        <source media="(max-width: 760px) and (orientation: portrait)" src="/hero-mobile.webm" type="video/webm" />
+        <source media="(max-width: 760px) and (orientation: portrait)" src="/hero-mobile.mp4" type="video/mp4" />
         <source src="/hero.webm" type="video/webm" />
         <source src="/hero.mp4" type="video/mp4" />
       </video>
@@ -66,6 +70,10 @@ export default function Hero({ locale }: { locale: Locale }) {
             priority
           />
         </div>
+
+        <h1 className="hero-v-titre display">
+          {locale === "en" ? "Exceptional, without compromise." : "L'exception, sans compromis."}
+        </h1>
 
         <div className="hero-v-actions">
           <Link href="/inventaire" className="btn btn-primaire">
